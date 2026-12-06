@@ -1,0 +1,25 @@
+[project]
+name = "unseen-backend"
+version = "0.1.0"
+description = ""
+authors = [
+    {name = "thisumdev",email = "thisumebuss@gmail.com"}
+]
+requires-python = "^3.13"
+dependencies = [
+    "fastapi (>=0.165.2,<0.166.0)",
+    "uvicorn[standard] (>=0.55.0,<0.56.0)",
+    "pydantic-settings (>=2.16.4,<3.0.0)",
+    "supabase (>=2.34.1,<3.0.0)",
+    "pyjwt (>=2.15.1,<3.0.0)",
+    "sqlalchemy (>=2.1.10,<3.0.0)",
+    "alembic (>=1.20.1,<2.0.0)",
+    "psycopg2-binary (>=2.9.13,<3.0.0)",
+    "pytest (>=9.2.0,<10.0.0)",
+    "httpx (>=0.26,<0.29)"
+]
+
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
