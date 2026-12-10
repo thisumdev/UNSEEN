@@ -1,17 +1,5 @@
+from app.core.errors import AppError
 from app.core.supabase import get_supabase, get_supabase_anon
-
-
-class AuthError(Exception):
-    """Something the user can fix: bad password, duplicate email, expired token.
-
-    The service layer knows nothing about HTTP, so it raises this and the router turns
-    it into the right status code.
-    """
-
-    def __init__(self, message: str, status_code: int = 400):
-        super().__init__(message)
-        self.message = message
-        self.status_code = status_code
 
 
 def _load_profile(user_id: str) -> dict:
@@ -21,7 +9,7 @@ def _load_profile(user_id: str) -> dict:
         return result.data
     except Exception as error:
         print(f"[auth] profile row missing for {user_id}: {error}")
-        raise AuthError("Account has no profile", 404)
+        raise AppError("Account has no profile", 404)
 
 
 def register(email: str, password: str, display_name: str) -> dict:
@@ -36,8 +24,8 @@ def register(email: str, password: str, display_name: str) -> dict:
     except Exception as error:
         print(f"[auth] could not create account for {email}: {error}")
         if "already" in str(error).lower():
-            raise AuthError("That email is already registered", 409)
-        raise AuthError("Could not create the account", 400)
+            raise AppError("That email is already registered", 409)
+        raise AppError("Could not create the account", 400)
 
     user_id = created.user.id
 
@@ -50,7 +38,7 @@ def register(email: str, password: str, display_name: str) -> dict:
             get_supabase().auth.admin.delete_user(user_id)
         except Exception as cleanup_error:
             print(f"[auth] cleanup also failed for {user_id}: {cleanup_error}")
-        raise AuthError("Could not create the profile", 400)
+        raise AppError("Could not create the profile", 400)
 
     print(f"[auth] registered {email} as {user_id}")
     return login(email, password)
@@ -64,11 +52,11 @@ def login(email: str, password: str) -> dict:
         result = get_supabase_anon().auth.sign_in_with_password({"email": email, "password": password})
     except Exception as error:
         print(f"[auth] login failed for {email}: {error}")
-        raise AuthError("Wrong email or password", 401)
+        raise AppError("Wrong email or password", 401)
 
     session = result.session
     if session is None:
-        raise AuthError("Wrong email or password", 401)
+        raise AppError("Wrong email or password", 401)
 
     profile = _load_profile(result.user.id)
     print(f"[auth] login ok for {email} as {profile['role']}")
@@ -90,11 +78,11 @@ def refresh(refresh_token: str) -> dict:
         result = get_supabase_anon().auth.refresh_session(refresh_token)
     except Exception as error:
         print(f"[auth] refresh failed: {error}")
-        raise AuthError("Session expired, please log in again", 401)
+        raise AppError("Session expired, please log in again", 401)
 
     session = result.session
     if session is None:
-        raise AuthError("Session expired, please log in again", 401)
+        raise AppError("Session expired, please log in again", 401)
 
     profile = _load_profile(result.user.id)
 
