@@ -90,11 +90,13 @@ You'll need Python 3.13 and Poetry.
 
 ```powershell
 cd backend
-python -m venv venv
-.\venv\Scripts\Activate.ps1
 pip install poetry
+poetry config virtualenvs.in-project true
 poetry install
+.\.venv\Scripts\Activate.ps1
 ```
+
+Poetry creates the virtual environment itself at `backend\.venv` and installs everything from `poetry.lock` into it. Don't make one by hand — you'll end up with two environments and packages in the wrong one.
 
 Then copy `.env.example` to `.env` and fill it in from your Supabase dashboard:
 
@@ -105,6 +107,8 @@ Then copy `.env.example` to `.env` and fill it in from your Supabase dashboard:
 | `SUPABASE_SERVICE_ROLE_KEY` | Settings → API Keys → Secret keys → reveal `default` |
 | `SUPABASE_JWT_SECRET` | Settings → JWT Keys → Legacy JWT Secret |
 | `DATABASE_URL` | Settings → Database → Connection string → URI, direct connection (port 5432) |
+
+If your database password has special characters in it (`@ : / # ? %`), percent-encode them in `DATABASE_URL` — an `@` in the password otherwise splits the URL in the wrong place and the host won't resolve. `@` becomes `%40`.
 | `SUPABASE_STORAGE_BUCKET` | `place-photos` |
 
 `.env` is gitignored. Keep it that way — the secret key in there can read and write every row in the database, ignoring all the row-level security rules.
