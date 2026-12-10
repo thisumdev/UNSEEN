@@ -1,6 +1,4 @@
-import uuid
-
-from sqlalchemy import Column, DateTime, Enum, ForeignKey, String, Table, Text, func
+from sqlalchemy import Column, DateTime, Enum, ForeignKey, String, Table, Text, func, text
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 
 from app.core.db import Base
@@ -31,7 +29,8 @@ class Place(Base):
 
     __tablename__ = "places"
 
-    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    # The default has to be a database one: rows are inserted by supabase-py, not by SQLAlchemy.
+    id = Column(UUID(as_uuid=True), primary_key=True, server_default=text("gen_random_uuid()"))
     author_id = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
     title = Column(String(120), nullable=False)
     province = Column(String(20), nullable=False)
@@ -60,7 +59,7 @@ class Report(Base):
 
     __tablename__ = "reports"
 
-    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    id = Column(UUID(as_uuid=True), primary_key=True, server_default=text("gen_random_uuid()"))
     # Reports stay as history after a post is removed, so this is SET NULL instead of CASCADE.
     place_id = Column(UUID(as_uuid=True), ForeignKey("places.id", ondelete="SET NULL"), nullable=True)
     reporter_id = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"), nullable=True)

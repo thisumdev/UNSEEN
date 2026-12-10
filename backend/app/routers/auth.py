@@ -1,8 +1,8 @@
 from fastapi import APIRouter, HTTPException
 
+from app.core.errors import AppError
 from app.schemas.auth import LoginRequest, RefreshRequest, RegisterRequest, TokenResponse
 from app.services import auth_service
-from app.services.auth_service import AuthError
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -11,7 +11,7 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 def register(body: RegisterRequest) -> dict:
     try:
         return auth_service.register(body.email, body.password, body.display_name)
-    except AuthError as error:
+    except AppError as error:
         raise HTTPException(status_code=error.status_code, detail=error.message)
 
 
@@ -19,7 +19,7 @@ def register(body: RegisterRequest) -> dict:
 def login(body: LoginRequest) -> dict:
     try:
         return auth_service.login(body.email, body.password)
-    except AuthError as error:
+    except AppError as error:
         raise HTTPException(status_code=error.status_code, detail=error.message)
 
 
@@ -27,5 +27,5 @@ def login(body: LoginRequest) -> dict:
 def refresh(body: RefreshRequest) -> dict:
     try:
         return auth_service.refresh(body.refresh_token)
-    except AuthError as error:
+    except AppError as error:
         raise HTTPException(status_code=error.status_code, detail=error.message)
