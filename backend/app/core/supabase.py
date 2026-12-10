@@ -19,3 +19,20 @@ def get_supabase() -> Client:
     except Exception as error:
         print(f"[supabase] could not create client: {error}")
         raise
+
+
+@lru_cache
+def get_supabase_anon() -> Client:
+    """Client built with the public key, used for sign-in and token refresh.
+
+    Password checks should run with the same key a normal user would use, not with the
+    service-role key that bypasses every rule.
+    """
+    settings = get_settings()
+    try:
+        client = create_client(settings.SUPABASE_URL, settings.SUPABASE_ANON_KEY)
+        print("[supabase] anon client ready")
+        return client
+    except Exception as error:
+        print(f"[supabase] could not create anon client: {error}")
+        raise
