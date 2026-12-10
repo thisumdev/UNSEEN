@@ -13,7 +13,7 @@ ALLOWED_PHOTO_TYPES = {"image/jpeg": "jpg", "image/png": "png", "image/webp": "w
 PLACE_COLUMNS = "*, users!places_author_id_fkey(display_name)"
 
 
-def _photo_url(path: str) -> str:
+def photo_url(path: str) -> str:
     """The bucket is public, so a stored path maps straight to a permanent URL."""
     settings = get_settings()
     return f"{settings.SUPABASE_URL}/storage/v1/object/public/{settings.SUPABASE_STORAGE_BUCKET}/{path}"
@@ -41,7 +41,7 @@ def to_response(row: dict, viewer_id: str, saved_ids: set[str]) -> dict:
         "exact_location": row["exact_location"],
         "category": row["category"],
         "description": row["description"],
-        "photo_urls": [_photo_url(path) for path in row["photo_paths"]],
+        "photo_urls": [photo_url(path) for path in row["photo_paths"]],
         "like_count": len(row["liked_user_ids"]),
         "comment_count": len(row["comments"]),
         "is_liked": viewer_id in row["liked_user_ids"],
@@ -122,11 +122,19 @@ def update_place(place_id: str, user_id: str, data: dict) -> dict:
 
 
 def delete_place(place_id: str, user_id: str) -> None:
-    """Delete the post and its photo files. Saved rows cascade; reports stay as history."""
+    """A member deleting their own post."""
     row = _load_row(place_id)
     _check_owner(row, user_id)
+    remove_place(place_id, row["photo_paths"])
 
-    _remove_files(row["photo_paths"])
+
+def remove_place(place_id: str, photo_paths: list[str]) -> None:
+    """Delete the post and its photo files, with no ownership check.
+
+    Admins removing a reported post use this too, which is why the check lives in the
+    caller instead of here. Saved rows cascade; reports stay as history.
+    """
+    remove_files(photo_paths)
 
     try:
         get_supabase().table("places").delete().eq("id", place_id).execute()
@@ -137,7 +145,7 @@ def delete_place(place_id: str, user_id: str) -> None:
     print(f"[places] deleted {place_id}")
 
 
-def _remove_files(paths: list[str]) -> None:
+def remove_files(paths: list[str]) -> None:
     """Storage failures should not block the database change, so this only logs them."""
     if not paths:
         return
@@ -175,7 +183,7 @@ def add_photos(place_id: str, user_id: str, photos: list[tuple[str, bytes]]) -> 
         except Exception as error:
             print(f"[places] upload failed for {place_id}: {error}")
             # Don't leave half an upload behind if one of several files fails.
-            _remove_files(new_paths)
+            remove_files(new_paths)
             raise AppError("Could not upload the photo", 400)
 
     return _save_paths(place_id, existing + new_paths, user_id)
@@ -188,7 +196,7 @@ def delete_photo(place_id: str, user_id: str, path: str) -> dict:
     if path not in row["photo_paths"]:
         raise AppError("That photo is not on this place", 404)
 
-    _remove_files([path])
+    remove_files([path])
     return _save_paths(place_id, [p for p in row["photo_paths"] if p != path], user_id)
 
 
