@@ -48,5 +48,8 @@ class PlaceResponse(BaseModel):
     # The feed cards show the counts, not the lists themselves.
     like_count: int
     comment_count: int
+    # Whether the signed-in user has liked or saved this one, for the filled heart and bookmark.
+    is_liked: bool
+    is_saved: bool
     created_at: datetime
     updated_at: datetime

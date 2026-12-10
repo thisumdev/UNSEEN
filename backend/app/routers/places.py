@@ -15,7 +15,7 @@ def list_places(
     user: dict = Depends(get_current_user),
 ) -> list[dict]:
     try:
-        return place_service.list_places(province, category)
+        return place_service.list_places(user["id"], province, category)
     except AppError as error:
         raise HTTPException(status_code=error.status_code, detail=error.message)
 
@@ -23,7 +23,7 @@ def list_places(
 @router.get("/{place_id}", response_model=PlaceResponse)
 def get_place(place_id: str, user: dict = Depends(get_current_user)) -> dict:
     try:
-        return place_service.get_place(place_id)
+        return place_service.get_place(place_id, user["id"])
     except AppError as error:
         raise HTTPException(status_code=error.status_code, detail=error.message)
 

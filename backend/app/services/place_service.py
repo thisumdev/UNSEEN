@@ -19,7 +19,18 @@ def _photo_url(path: str) -> str:
     return f"{settings.SUPABASE_URL}/storage/v1/object/public/{settings.SUPABASE_STORAGE_BUCKET}/{path}"
 
 
-def _to_response(row: dict) -> dict:
+def saved_place_ids(user_id: str) -> set[str]:
+    """Which places this user has bookmarked. One query, so the feed stays a single round trip."""
+    try:
+        result = get_supabase().table("saved_places").select("place_id").eq("user_id", user_id).execute()
+        return {row["place_id"] for row in result.data}
+    except Exception as error:
+        # A failed lookup should only mean empty bookmarks, not a broken feed.
+        print(f"[places] could not read saved places for {user_id}: {error}")
+        return set()
+
+
+def to_response(row: dict, viewer_id: str, saved_ids: set[str]) -> dict:
     author = row.get("users") or {}
     return {
         "id": row["id"],
@@ -33,6 +44,8 @@ def _to_response(row: dict) -> dict:
         "photo_urls": [_photo_url(path) for path in row["photo_paths"]],
         "like_count": len(row["liked_user_ids"]),
         "comment_count": len(row["comments"]),
+        "is_liked": viewer_id in row["liked_user_ids"],
+        "is_saved": row["id"] in saved_ids,
         "created_at": row["created_at"],
         "updated_at": row["updated_at"],
     }
@@ -53,7 +66,7 @@ def _check_owner(row: dict, user_id: str) -> None:
         raise AppError("This is not your post", 403)
 
 
-def list_places(province: str | None = None, category: str | None = None) -> list[dict]:
+def list_places(viewer_id: str, province: str | None = None, category: str | None = None) -> list[dict]:
     """The feed, newest first, with the two optional filters from the Filtered Places screen."""
     print(f"[places] listing places province={province} category={category}")
 
@@ -69,11 +82,12 @@ def list_places(province: str | None = None, category: str | None = None) -> lis
         raise AppError("Could not load places", 502)
 
     print(f"[places] found {len(result.data)} places")
-    return [_to_response(row) for row in result.data]
+    saved_ids = saved_place_ids(viewer_id)
+    return [to_response(row, viewer_id, saved_ids) for row in result.data]
 
 
-def get_place(place_id: str) -> dict:
-    return _to_response(_load_row(place_id))
+def get_place(place_id: str, viewer_id: str) -> dict:
+    return to_response(_load_row(place_id), viewer_id, saved_place_ids(viewer_id))
 
 
 def create_place(author_id: str, data: dict) -> dict:
@@ -88,7 +102,7 @@ def create_place(author_id: str, data: dict) -> dict:
 
     new_id = result.data[0]["id"]
     print(f"[places] created {new_id}")
-    return get_place(new_id)
+    return get_place(new_id, author_id)
 
 
 def update_place(place_id: str, user_id: str, data: dict) -> dict:
@@ -104,7 +118,7 @@ def update_place(place_id: str, user_id: str, data: dict) -> dict:
         raise AppError("Could not save the changes", 400)
 
     print(f"[places] updated {place_id}")
-    return get_place(place_id)
+    return get_place(place_id, user_id)
 
 
 def delete_place(place_id: str, user_id: str) -> None:
@@ -164,7 +178,7 @@ def add_photos(place_id: str, user_id: str, photos: list[tuple[str, bytes]]) -> 
             _remove_files(new_paths)
             raise AppError("Could not upload the photo", 400)
 
-    return _save_paths(place_id, existing + new_paths)
+    return _save_paths(place_id, existing + new_paths, user_id)
 
 
 def delete_photo(place_id: str, user_id: str, path: str) -> dict:
@@ -175,14 +189,14 @@ def delete_photo(place_id: str, user_id: str, path: str) -> dict:
         raise AppError("That photo is not on this place", 404)
 
     _remove_files([path])
-    return _save_paths(place_id, [p for p in row["photo_paths"] if p != path])
+    return _save_paths(place_id, [p for p in row["photo_paths"] if p != path], user_id)
 
 
-def _save_paths(place_id: str, paths: list[str]) -> dict:
+def _save_paths(place_id: str, paths: list[str], user_id: str) -> dict:
     try:
         get_supabase().table("places").update({"photo_paths": paths}).eq("id", place_id).execute()
     except Exception as error:
         print(f"[places] could not save photo paths for {place_id}: {error}")
         raise AppError("Could not save the photos", 400)
 
-    return get_place(place_id)
+    return get_place(place_id, user_id)

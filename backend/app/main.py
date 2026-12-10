@@ -2,7 +2,7 @@ from fastapi import FastAPI
 
 from app.core.config import get_settings
 from app.core.supabase import get_supabase
-from app.routers import auth, places
+from app.routers import auth, engagement, me, places, saved
 
 # Read the settings on import so a bad .env fails at startup, not on the first request.
 get_settings()
@@ -10,6 +10,9 @@ get_settings()
 app = FastAPI(title="UNSEEN API", version="0.1.0")
 app.include_router(auth.router)
 app.include_router(places.router)
+app.include_router(engagement.router)
+app.include_router(saved.router)
+app.include_router(me.router)
 print("[app] UNSEEN API started")
 
 
