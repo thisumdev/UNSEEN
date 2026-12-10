@@ -3,6 +3,9 @@
 .env.*
 !.env.example
 
+# Local AI assistant instructions
+CLAUDE.md
+
 # Python
 .venv/
 venv/
