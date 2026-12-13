@@ -1,3 +1,43 @@
 <resources>
     <string name="app_name">Unseen</string>
+    <string name="app_tagline">Ceylon Hidden Places Explorer</string>
+    <string name="logo_description">UNSEEN mountain emblem</string>
+
+    <!-- Login screen -->
+    <string name="login_title">Welcome Back</string>
+    <string name="login_subtitle">Log in to discover and document untouched Sri Lankan sanctuaries.</string>
+    <string name="login_action">Log In</string>
+    <string name="login_no_account">Don\'t have an account?</string>
+
+    <!-- Register screen -->
+    <string name="register_title">Create Account</string>
+    <string name="register_subtitle">Join our community of Sri Lankan nature and heritage archivists</string>
+    <string name="register_action">Create Account</string>
+    <string name="register_have_account">Already have an account?</string>
+    <string name="register_terms">I agree to the Community Conservation Guidelines and Terms</string>
+
+    <!-- Form fields -->
+    <string name="field_full_name">Full Name</string>
+    <string name="field_email">Email Address</string>
+    <string name="field_password">Password</string>
+    <string name="field_confirm_password">Confirm Password</string>
+    <string name="hint_full_name">Kavinda Senanayake</string>
+    <string name="hint_email">kavinda@unseen.lk</string>
+    <string name="hint_password_create">Create secure password</string>
+    <string name="hint_password_repeat">Re-enter your password</string>
+    <string name="hint_password_length">Minimum 8 characters</string>
+    <string name="password_show">Show</string>
+    <string name="password_hide">Hide</string>
+
+    <!-- Validation messages -->
+    <string name="error_email_empty">Please enter your email address</string>
+    <string name="error_password_empty">Please enter your password</string>
+    <string name="error_name_length">Your name needs between 2 and 60 characters</string>
+    <string name="error_password_length">Your password needs between 8 and 72 characters</string>
+    <string name="error_password_mismatch">The two passwords do not match</string>
+    <string name="error_terms_required">Please accept the guidelines to continue</string>
+
+    <!-- Temporary: removed when the Feed and Reported Posts screens are built -->
+    <string name="placeholder_member_area">Signed in as a member. The Feed is built in the next step.</string>
+    <string name="placeholder_admin_area">Signed in as an admin. Reported Posts is built later.</string>
 </resources>
