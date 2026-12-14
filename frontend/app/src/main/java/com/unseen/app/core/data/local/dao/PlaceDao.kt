@@ -24,8 +24,16 @@ interface PlaceDao {
     )
     fun observeFiltered(province: String?, category: String?): Flow<List<PlaceCacheEntity>>
 
+    // My Uploads: the signed-in member's own posts, read straight from the cached feed.
+    @Query("SELECT * FROM places_cache WHERE authorId = :authorId ORDER BY createdAt DESC")
+    fun observeByAuthor(authorId: String): Flow<List<PlaceCacheEntity>>
+
     @Query("SELECT * FROM places_cache WHERE id = :placeId")
     fun observePlace(placeId: String): Flow<PlaceCacheEntity?>
+
+    // Saving happens on the card and on the details screen, so only that one flag changes.
+    @Query("UPDATE places_cache SET isSaved = :isSaved WHERE id = :placeId")
+    suspend fun setSaved(placeId: String, isSaved: Boolean)
 
     // One transaction, so the feed never flashes an empty list while it is being replaced.
     @Transaction

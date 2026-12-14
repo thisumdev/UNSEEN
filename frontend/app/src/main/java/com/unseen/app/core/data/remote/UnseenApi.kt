@@ -1,24 +1,31 @@
 package com.unseen.app.core.data.remote
 
+import com.unseen.app.core.data.remote.dto.CommentRequestDto
+import com.unseen.app.core.data.remote.dto.CommentResponseDto
 import com.unseen.app.core.data.remote.dto.LoginRequestDto
 import com.unseen.app.core.data.remote.dto.PlaceRequestDto
 import com.unseen.app.core.data.remote.dto.PlaceResponseDto
+import com.unseen.app.core.data.remote.dto.ProfileResponseDto
+import com.unseen.app.core.data.remote.dto.ProfileUpdateDto
 import com.unseen.app.core.data.remote.dto.RefreshRequestDto
 import com.unseen.app.core.data.remote.dto.RegisterRequestDto
+import com.unseen.app.core.data.remote.dto.ReportRequestDto
+import com.unseen.app.core.data.remote.dto.ReportResponseDto
 import com.unseen.app.core.data.remote.dto.TokenResponseDto
 import okhttp3.MultipartBody
 import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.Multipart
+import retrofit2.http.PATCH
 import retrofit2.http.POST
 import retrofit2.http.PUT
 import retrofit2.http.Part
 import retrofit2.http.Path
 import retrofit2.http.Query
 
-// Every call the app makes to the FastAPI backend. Engagement and admin calls are added
-// in the steps that build those screens.
+// Every call the app makes to the FastAPI backend. The admin calls are added in the step
+// that builds those screens.
 interface UnseenApi {
 
     @POST("auth/register")
@@ -62,4 +69,51 @@ interface UnseenApi {
         @Path("placeId") placeId: String,
         @Query("path") path: String
     ): PlaceResponseDto
+
+    @DELETE("places/{placeId}")
+    suspend fun deletePlace(@Path("placeId") placeId: String)
+
+    // Liking returns the whole updated place, so the cache can be refreshed from the answer.
+    @POST("places/{placeId}/like")
+    suspend fun toggleLike(@Path("placeId") placeId: String): PlaceResponseDto
+
+    @GET("places/{placeId}/comments")
+    suspend fun getComments(@Path("placeId") placeId: String): List<CommentResponseDto>
+
+    @POST("places/{placeId}/comments")
+    suspend fun addComment(
+        @Path("placeId") placeId: String,
+        @Body body: CommentRequestDto
+    ): CommentResponseDto
+
+    @PATCH("places/{placeId}/comments/{commentId}")
+    suspend fun editComment(
+        @Path("placeId") placeId: String,
+        @Path("commentId") commentId: String,
+        @Body body: CommentRequestDto
+    ): CommentResponseDto
+
+    @DELETE("places/{placeId}/comments/{commentId}")
+    suspend fun deleteComment(
+        @Path("placeId") placeId: String,
+        @Path("commentId") commentId: String
+    )
+
+    @GET("saved")
+    suspend fun getSaved(): List<PlaceResponseDto>
+
+    @POST("saved/{placeId}")
+    suspend fun savePlace(@Path("placeId") placeId: String)
+
+    @DELETE("saved/{placeId}")
+    suspend fun unsavePlace(@Path("placeId") placeId: String)
+
+    @GET("me")
+    suspend fun getProfile(): ProfileResponseDto
+
+    @PATCH("me")
+    suspend fun updateProfile(@Body body: ProfileUpdateDto): ProfileResponseDto
+
+    @POST("reports")
+    suspend fun createReport(@Body body: ReportRequestDto): ReportResponseDto
 }

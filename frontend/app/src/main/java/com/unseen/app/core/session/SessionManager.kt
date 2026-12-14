@@ -26,6 +26,7 @@ class SessionManager @Inject constructor(
     private val roleKey = stringPreferencesKey("role")
     private val accessTokenKey = stringPreferencesKey("access_token")
     private val refreshTokenKey = stringPreferencesKey("refresh_token")
+    private val themeKey = stringPreferencesKey("theme_preference")
 
     // A damaged DataStore file would otherwise throw on every read, so fall back to "nobody signed in".
     private val preferences: Flow<Preferences> = dataStore.data
@@ -47,6 +48,18 @@ class SessionManager @Inject constructor(
                 accessToken = accessToken,
                 refreshToken = stored[refreshTokenKey].orEmpty()
             )
+        }
+    }
+
+    // "light" or "dark"; null means nobody has chosen yet, so the system setting wins.
+    val theme: Flow<String?> = preferences.map { stored -> stored[themeKey] }
+
+    suspend fun saveTheme(theme: String) {
+        try {
+            dataStore.edit { stored -> stored[themeKey] = theme }
+            println("[session] theme set to $theme")
+        } catch (error: Exception) {
+            println("[session] could not save the theme: $error")
         }
     }
 
