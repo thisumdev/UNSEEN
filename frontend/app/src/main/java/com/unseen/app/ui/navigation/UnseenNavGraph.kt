@@ -4,19 +4,33 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import androidx.navigation.navigation
 import com.unseen.app.R
 import com.unseen.app.core.domain.model.UserRole
 import com.unseen.app.feature.auth.LoginRoute
 import com.unseen.app.feature.auth.RegisterRoute
+import com.unseen.app.feature.feed.FeedRoute
+import com.unseen.app.feature.feed.FilterRoute
+import com.unseen.app.feature.place.CreateEditRoute
+import com.unseen.app.feature.place.PhotoGalleryRoute
+import com.unseen.app.feature.place.PlaceDetailsRoute
+import com.unseen.app.ui.components.MemberBottomBar
+import com.unseen.app.ui.components.isMemberTab
 import com.unseen.app.ui.theme.Dimens
 
 @Composable
@@ -25,31 +39,116 @@ fun UnseenNavGraph(
     modifier: Modifier = Modifier,
     navController: NavHostController = rememberNavController()
 ) {
-    NavHost(
-        navController = navController,
-        startDestination = startDestination,
-        modifier = modifier
+    val backStackEntry by navController.currentBackStackEntryAsState()
+    val currentRoute = backStackEntry?.destination?.route
+
+    Scaffold(
+        modifier = modifier,
+        bottomBar = {
+            // The tab bar belongs to the member tabs only, not to details, gallery or auth.
+            if (isMemberTab(currentRoute)) {
+                MemberBottomBar(
+                    currentRoute = currentRoute,
+                    onSelectTab = { route -> navController.openTab(route) }
+                )
+            }
+        }
+    ) { innerPadding ->
+        NavHost(
+            navController = navController,
+            startDestination = startDestination,
+            modifier = Modifier.padding(innerPadding)
+        ) {
+            composable(UnseenDestinations.LOGIN) {
+                LoginRoute(
+                    onSignedIn = { role -> navController.openAreaFor(role) },
+                    onGoToRegister = { navController.navigate(UnseenDestinations.REGISTER) }
+                )
+            }
+
+            composable(UnseenDestinations.REGISTER) {
+                RegisterRoute(
+                    onSignedIn = { role -> navController.openAreaFor(role) },
+                    onGoToLogin = { navController.popBackStack() }
+                )
+            }
+
+            memberGraph(navController)
+
+            composable(UnseenDestinations.ADMIN_GRAPH) {
+                PlaceholderScreen(stringResource(R.string.placeholder_admin_area))
+            }
+        }
+    }
+}
+
+// The member area: the four tabs plus the screens they open.
+private fun NavGraphBuilder.memberGraph(navController: NavHostController) {
+    navigation(
+        route = UnseenDestinations.MEMBER_GRAPH,
+        startDestination = UnseenDestinations.FEED
     ) {
-        composable(UnseenDestinations.LOGIN) {
-            LoginRoute(
-                onSignedIn = { role -> navController.openAreaFor(role) },
-                onGoToRegister = { navController.navigate(UnseenDestinations.REGISTER) }
+        composable(UnseenDestinations.FEED) {
+            FeedRoute(
+                onOpenPlace = { placeId ->
+                    navController.navigate(UnseenDestinations.placeDetails(placeId))
+                },
+                onOpenFilter = { navController.navigate(UnseenDestinations.FILTER) },
+                onCreatePlace = { navController.navigate(UnseenDestinations.PLACE_CREATE) }
             )
         }
 
-        composable(UnseenDestinations.REGISTER) {
-            RegisterRoute(
-                onSignedIn = { role -> navController.openAreaFor(role) },
-                onGoToLogin = { navController.popBackStack() }
+        composable(UnseenDestinations.FILTER) {
+            FilterRoute(
+                onBack = { navController.popBackStack() },
+                onOpenPlace = { placeId ->
+                    navController.navigate(UnseenDestinations.placeDetails(placeId))
+                }
             )
         }
 
-        composable(UnseenDestinations.MEMBER_GRAPH) {
-            PlaceholderScreen(stringResource(R.string.placeholder_member_area))
+        composable(
+            route = UnseenDestinations.PLACE_DETAILS,
+            arguments = listOf(navArgument("placeId") { type = NavType.StringType })
+        ) {
+            PlaceDetailsRoute(
+                onBack = { navController.popBackStack() },
+                onOpenGallery = { placeId ->
+                    navController.navigate(UnseenDestinations.photoGallery(placeId))
+                }
+            )
         }
 
-        composable(UnseenDestinations.ADMIN_GRAPH) {
-            PlaceholderScreen(stringResource(R.string.placeholder_admin_area))
+        composable(
+            route = UnseenDestinations.PHOTO_GALLERY,
+            arguments = listOf(navArgument("placeId") { type = NavType.StringType })
+        ) {
+            PhotoGalleryRoute(onBack = { navController.popBackStack() })
+        }
+
+        composable(UnseenDestinations.PLACE_CREATE) {
+            CreateEditRoute(
+                onBack = { navController.popBackStack() },
+                onSaved = { placeId -> navController.openSavedPlace(placeId) }
+            )
+        }
+
+        composable(
+            route = UnseenDestinations.PLACE_EDIT,
+            arguments = listOf(navArgument("placeId") { type = NavType.StringType })
+        ) {
+            CreateEditRoute(
+                onBack = { navController.popBackStack() },
+                onSaved = { placeId -> navController.openSavedPlace(placeId) }
+            )
+        }
+
+        composable(UnseenDestinations.SAVED) {
+            PlaceholderScreen(stringResource(R.string.placeholder_saved))
+        }
+
+        composable(UnseenDestinations.PROFILE) {
+            PlaceholderScreen(stringResource(R.string.placeholder_profile))
         }
     }
 }
@@ -66,7 +165,23 @@ private fun NavHostController.openAreaFor(role: UserRole) {
     }
 }
 
-// Temporary: stands in until the Feed and Reported Posts screens are built.
+// Tapping a tab keeps one copy of it on the stack and restores where the user left it.
+private fun NavHostController.openTab(route: String) {
+    navigate(route) {
+        popUpTo(UnseenDestinations.FEED) { saveState = true }
+        launchSingleTop = true
+        restoreState = true
+    }
+}
+
+// After publishing or saving, the form is replaced by the place it just wrote.
+private fun NavHostController.openSavedPlace(placeId: String) {
+    navigate(UnseenDestinations.placeDetails(placeId)) {
+        popUpTo(UnseenDestinations.FEED)
+    }
+}
+
+// Temporary: stands in until the Saved, Profile and admin screens are built.
 @Composable
 private fun PlaceholderScreen(text: String) {
     Box(

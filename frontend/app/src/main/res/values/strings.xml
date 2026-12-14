@@ -37,7 +37,95 @@
     <string name="error_password_mismatch">The two passwords do not match</string>
     <string name="error_terms_required">Please accept the guidelines to continue</string>
 
-    <!-- Temporary: removed when the Feed and Reported Posts screens are built -->
-    <string name="placeholder_member_area">Signed in as a member. The Feed is built in the next step.</string>
+    <!-- Shared actions and photo labels -->
+    <string name="action_back">Back</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_save">Save</string>
+    <string name="action_publish">Publish</string>
+    <string name="action_discard">Discard</string>
+    <string name="action_keep_editing">Keep editing</string>
+    <string name="action_try_again">Try Again</string>
+    <string name="action_open_list">Open the list</string>
+    <string name="photo_of_place">Photo of %1$s</string>
+    <string name="photo_none">No photo yet</string>
+    <string name="state_offline_banner">Offline — showing saved data</string>
+
+    <!-- Member tabs -->
+    <string name="tab_home">Home</string>
+    <string name="tab_create">Create</string>
+    <string name="tab_saved">Saved</string>
+    <string name="tab_profile">Profile</string>
+
+    <!-- Feed screen -->
+    <string name="feed_title">Discover Hidden Places</string>
+    <string name="feed_subtitle">Places shared by explorers across Sri Lanka</string>
+    <string name="feed_open_filter">Filter places</string>
+    <string name="feed_create_place">Create a place</string>
+    <string name="feed_empty">No places have been shared yet. Be the first to add one.</string>
+
+    <!-- Filtered Places screen -->
+    <string name="filter_title">Filtered Places</string>
+    <string name="filter_province_label">Province</string>
+    <string name="filter_category_label">Category</string>
+    <string name="filter_all_provinces">All provinces</string>
+    <string name="filter_clear">Clear Filters</string>
+    <string name="filter_apply">Apply Filter</string>
+    <string name="filter_no_matches">No places match these filters.</string>
+    <string name="filter_result_count">Showing %1$d places</string>
+
+    <!-- Place Details screen -->
+    <string name="details_title">Place Details</string>
+    <string name="details_about">About this place</string>
+    <string name="details_shared_by">Shared by %1$s on %2$s</string>
+    <string name="details_likes">%1$d likes</string>
+    <string name="details_comments">%1$d comments</string>
+    <string name="details_photo_count">%1$d photos</string>
+    <string name="details_view_all">View all</string>
+    <string name="details_not_found">This place is not available.</string>
+
+    <!-- Photo Gallery screen -->
+    <string name="gallery_title">Photo Gallery</string>
+    <string name="gallery_counter">%1$d / %2$d</string>
+
+    <!-- Create / Edit Place screen -->
+    <string name="create_title_new">Create Place</string>
+    <string name="create_title_edit">Edit Place</string>
+    <string name="create_field_title">Place Title</string>
+    <string name="create_field_category">Category</string>
+    <string name="create_field_province">Province</string>
+    <string name="create_field_location">Exact Location</string>
+    <string name="create_field_description">Place Description</string>
+    <string name="create_field_photos">Photos (%1$d of 5)</string>
+    <string name="create_hint_title">Diyaluma Upper Cascades</string>
+    <string name="create_hint_location">Badulla District, Koslanda - Poonagala Road</string>
+    <string name="create_hint_description">Tell the story of this place</string>
+    <string name="create_pick_category">Choose a category</string>
+    <string name="create_pick_province">Choose a province</string>
+    <string name="create_add_photo">Add</string>
+    <string name="create_remove_photo">Remove this photo</string>
+    <string name="create_photo_description">Selected photo</string>
+    <string name="create_description_counter">%1$d / 2000 characters</string>
+    <string name="create_action_publish">Publish Place</string>
+    <string name="create_action_save">Save Changes</string>
+
+    <!-- Create / Edit validation -->
+    <string name="error_title_length">The title needs between 3 and 120 characters</string>
+    <string name="error_province_required">Please choose a province</string>
+    <string name="error_category_required">Please choose a category</string>
+    <string name="error_location_length">The location needs between 3 and 200 characters</string>
+    <string name="error_description_length">The description needs between 10 and 2000 characters</string>
+    <string name="error_photo_limit">A place can have at most 5 photos</string>
+
+    <!-- Confirmation dialogs D1, D2 and D3 -->
+    <string name="dialog_publish_title">Publish post</string>
+    <string name="dialog_publish_message">Publish this place? It will be visible to the whole community.</string>
+    <string name="dialog_save_title">Save changes</string>
+    <string name="dialog_save_message">Save changes to this post?</string>
+    <string name="dialog_discard_title">Discard changes</string>
+    <string name="dialog_discard_message">Discard your changes? Anything you entered will be lost.</string>
+
+    <!-- Temporary: removed when the Saved, Profile and Reported Posts screens are built -->
+    <string name="placeholder_saved">Saved Places is built in a later step.</string>
+    <string name="placeholder_profile">Profile is built in a later step.</string>
     <string name="placeholder_admin_area">Signed in as an admin. Reported Posts is built later.</string>
 </resources>
