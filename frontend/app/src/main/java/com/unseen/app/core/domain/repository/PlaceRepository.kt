@@ -12,6 +12,9 @@ interface PlaceRepository {
 
     fun observePlace(placeId: String): Flow<Place?>
 
+    // My Uploads reads the same cache, narrowed to the signed-in member's own posts.
+    fun observeMyPlaces(authorId: String): Flow<List<Place>>
+
     suspend fun refreshPlaces(province: String?, category: String?): Result<Unit>
 
     suspend fun refreshPlace(placeId: String): Result<Unit>
@@ -25,4 +28,6 @@ interface PlaceRepository {
         newPhotoUris: List<String>,
         removedPhotoUrls: List<String>
     ): Result<String>
+
+    suspend fun deletePlace(placeId: String): Result<Unit>
 }

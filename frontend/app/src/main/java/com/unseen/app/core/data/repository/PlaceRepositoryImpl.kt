@@ -4,7 +4,6 @@ import android.content.Context
 import android.net.Uri
 import com.unseen.app.core.data.local.dao.PlaceDao
 import com.unseen.app.core.data.remote.UnseenApi
-import com.unseen.app.core.data.remote.dto.ErrorResponseDto
 import com.unseen.app.core.data.remote.dto.PlaceRequestDto
 import com.unseen.app.core.data.remote.dto.PlaceResponseDto
 import com.unseen.app.core.domain.model.Place
@@ -17,7 +16,6 @@ import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.MultipartBody
 import okhttp3.RequestBody.Companion.toRequestBody
-import retrofit2.HttpException
 import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -36,6 +34,9 @@ class PlaceRepositoryImpl @Inject constructor(
     override fun observePlace(placeId: String): Flow<Place?> =
         placeDao.observePlace(placeId).map { it?.toPlace() }
 
+    override fun observeMyPlaces(authorId: String): Flow<List<Place>> =
+        placeDao.observeByAuthor(authorId).map { rows -> rows.map { it.toPlace() } }
+
     override suspend fun refreshPlaces(province: String?, category: String?): Result<Unit> {
         println("[places] refreshing province=$province category=$category")
         return try {
@@ -50,7 +51,7 @@ class PlaceRepositoryImpl @Inject constructor(
             Result.success(Unit)
         } catch (error: Exception) {
             println("[places] refresh failed: ${error.javaClass.simpleName}")
-            Result.failure(Exception(readableMessage(error)))
+            Result.failure(Exception(readableMessage(error, json)))
         }
     }
 
@@ -59,7 +60,7 @@ class PlaceRepositoryImpl @Inject constructor(
         Result.success(Unit)
     } catch (error: Exception) {
         println("[places] could not refresh $placeId: ${error.javaClass.simpleName}")
-        Result.failure(Exception(readableMessage(error)))
+        Result.failure(Exception(readableMessage(error, json)))
     }
 
     override suspend fun createPlace(form: PlaceForm, photoUris: List<String>): Result<String> {
@@ -75,7 +76,7 @@ class PlaceRepositoryImpl @Inject constructor(
             Result.success(saved.id)
         } catch (error: Exception) {
             println("[places] create failed: ${error.javaClass.simpleName}")
-            Result.failure(Exception(readableMessage(error)))
+            Result.failure(Exception(readableMessage(error, json)))
         }
     }
 
@@ -99,7 +100,20 @@ class PlaceRepositoryImpl @Inject constructor(
             Result.success(placeId)
         } catch (error: Exception) {
             println("[places] update failed for $placeId: ${error.javaClass.simpleName}")
-            Result.failure(Exception(readableMessage(error)))
+            Result.failure(Exception(readableMessage(error, json)))
+        }
+    }
+
+    override suspend fun deletePlace(placeId: String): Result<Unit> {
+        println("[places] deleting $placeId")
+        return try {
+            // The backend checks that the caller is the author and removes the photos too.
+            api.deletePlace(placeId)
+            placeDao.deleteById(placeId)
+            Result.success(Unit)
+        } catch (error: Exception) {
+            println("[places] delete failed for $placeId: ${error.javaClass.simpleName}")
+            Result.failure(Exception(readableMessage(error, json)))
         }
     }
 
@@ -143,20 +157,4 @@ class PlaceRepositoryImpl @Inject constructor(
     // The API returns public URLs but deletes by stored path, which is the last two URL segments.
     private fun storagePathOf(url: String): String =
         url.trimEnd('/').split('/').takeLast(2).joinToString("/")
-
-    // Turns whatever went wrong into one sentence a screen can show.
-    private fun readableMessage(error: Exception): String = when (error) {
-        is IOException -> "No internet connection. Please try again."
-        is HttpException -> backendDetail(error) ?: "Something went wrong. Please try again."
-        else -> "Something went wrong. Please try again."
-    }
-
-    private fun backendDetail(error: HttpException): String? = try {
-        val body = error.response()?.errorBody()?.string()
-        if (body.isNullOrBlank()) null else json.decodeFromString<ErrorResponseDto>(body).detail
-    } catch (parseError: Exception) {
-        // FastAPI's own validation errors put a list in "detail", which does not parse here.
-        println("[places] could not read the error body: $parseError")
-        null
-    }
 }
