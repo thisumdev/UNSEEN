@@ -124,8 +124,85 @@
     <string name="dialog_discard_title">Discard changes</string>
     <string name="dialog_discard_message">Discard your changes? Anything you entered will be lost.</string>
 
-    <!-- Temporary: removed when the Saved, Profile and Reported Posts screens are built -->
-    <string name="placeholder_saved">Saved Places is built in a later step.</string>
-    <string name="placeholder_profile">Profile is built in a later step.</string>
+    <!-- Engagement actions -->
+    <string name="action_like">Like this place</string>
+    <string name="action_comments">Comments</string>
+    <string name="action_save_place">Save this place</string>
+    <string name="action_report">Report this post</string>
+    <string name="action_edit">Edit</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_submit">Submit</string>
+    <string name="action_done">Done</string>
+
+    <!-- Comments &amp; Reactions screen -->
+    <string name="comments_title">Comments</string>
+    <string name="comments_empty">No comments yet. Be the first to write one.</string>
+    <string name="comments_hint">Write a comment</string>
+    <string name="comments_send">Send the comment</string>
+    <string name="comments_cancel_edit">Cancel editing</string>
+    <string name="comments_added">Comment added</string>
+    <string name="comments_updated">Comment updated</string>
+    <string name="comments_deleted">Comment deleted</string>
+    <string name="comments_invalid">A comment needs between 1 and 500 characters</string>
+
+    <!-- Saved Places screen -->
+    <string name="saved_title">Saved Places</string>
+    <string name="saved_empty">You have not saved any places yet.</string>
+    <string name="saved_added">Place saved</string>
+    <string name="saved_removed">Removed from saved</string>
+
+    <!-- Profile screen -->
+    <string name="profile_title">Profile</string>
+    <string name="profile_uploads">Uploads</string>
+    <string name="profile_saved">Saved</string>
+    <string name="profile_my_uploads">My Uploads</string>
+    <string name="profile_not_loaded">Your profile could not be loaded.</string>
+
+    <!-- My Uploads screen -->
+    <string name="uploads_title">My Uploads</string>
+    <string name="uploads_empty">You have not posted a place yet.</string>
+    <string name="uploads_deleted">Post deleted</string>
+
+    <!-- Settings screen -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_appearance">Appearance</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_sync">Sync status</string>
+    <string name="settings_sync_done">All changes are synced</string>
+    <string name="settings_sync_waiting">%1$d changes waiting to sync</string>
+    <string name="settings_log_out">Log Out</string>
+
+    <!-- Report Post screen -->
+    <string name="report_title">Report Post</string>
+    <string name="report_question">Why are you reporting this post?</string>
+    <string name="report_reason_photo">Inappropriate photo</string>
+    <string name="report_reason_restricted">Restricted location (private, protected or not approved)</string>
+    <string name="report_reason_wrong_location">Wrong location</string>
+    <string name="report_reason_spam">Spam</string>
+    <string name="report_reason_other">Other</string>
+    <string name="report_details_label">Add details (optional)</string>
+    <string name="report_details_hint">Anything the moderators should know</string>
+    <string name="report_details_counter">%1$d / 300</string>
+    <string name="report_submit">Submit report</string>
+    <string name="report_sent_title">Report sent</string>
+    <string name="report_sent_message">The moderators will review this post.</string>
+    <string name="error_reason_required">Please choose a reason</string>
+
+    <!-- Confirmation dialogs D4, D5, D6, D7 and D12 -->
+    <string name="dialog_delete_post_title">Delete post</string>
+    <string name="dialog_delete_post_message">Delete ‘%1$s’? The post and its photos will be removed. This can\'t be undone.</string>
+    <string name="dialog_delete_comment_title">Delete comment</string>
+    <string name="dialog_delete_comment_message">Delete this comment?</string>
+    <string name="dialog_report_title">Submit report</string>
+    <string name="dialog_report_message">Send this report to the moderators?</string>
+    <string name="dialog_logout_title">Log out</string>
+    <string name="dialog_logout_message">Log out of UNSEEN? Unsynced changes will be sent first.</string>
+    <string name="dialog_unsynced_title">Unsynced changes</string>
+    <string name="dialog_unsynced_message">You have changes waiting to sync. Logging out now will discard them.</string>
+    <string name="dialog_unsynced_confirm">Log out anyway</string>
+    <string name="dialog_unsynced_cancel">Stay</string>
+
+    <!-- Temporary: removed when the Reported Posts screens are built -->
     <string name="placeholder_admin_area">Signed in as an admin. Reported Posts is built later.</string>
 </resources>
