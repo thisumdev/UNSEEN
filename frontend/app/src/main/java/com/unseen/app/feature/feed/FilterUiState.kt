@@ -1,5 +1,6 @@
 package com.unseen.app.feature.feed
 
+import androidx.annotation.StringRes
 import com.unseen.app.core.domain.model.Place
 import com.unseen.app.core.domain.model.PlaceCategory
 import com.unseen.app.core.domain.model.Province
@@ -11,5 +12,7 @@ data class FilterUiState(
     val selectedCategory: PlaceCategory? = null,
     val places: List<Place> = emptyList(),
     val isLoading: Boolean = false,
-    val errorMessage: String? = null
+    val errorMessage: String? = null,
+    // The snackbar text after bookmarking from a card.
+    @param:StringRes val message: Int? = null
 )

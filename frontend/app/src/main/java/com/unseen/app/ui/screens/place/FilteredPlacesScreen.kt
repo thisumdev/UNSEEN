@@ -17,11 +17,16 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.unseen.app.R
+import com.unseen.app.core.domain.model.Place
 import com.unseen.app.core.domain.model.PlaceCategory
 import com.unseen.app.core.domain.model.Province
 import com.unseen.app.feature.feed.FilterUiState
@@ -44,9 +49,21 @@ fun FilteredPlacesScreen(
     onCategorySelected: (PlaceCategory?) -> Unit,
     onApply: () -> Unit,
     onClear: () -> Unit,
+    onToggleSave: (Place) -> Unit,
     onRetry: () -> Unit,
+    onMessageShown: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val snackbarHostState = remember { SnackbarHostState() }
+    val snackbarMessage = uiState.message?.let { stringResource(it) }
+
+    LaunchedEffect(snackbarMessage) {
+        if (snackbarMessage != null) {
+            snackbarHostState.showSnackbar(snackbarMessage)
+            onMessageShown()
+        }
+    }
+
     // The first entry means "do not narrow by province", so index 0 maps back to null.
     val provinceOptions = listOf(stringResource(R.string.filter_all_provinces)) +
         Province.entries.map { it.apiName }
@@ -55,7 +72,8 @@ fun FilteredPlacesScreen(
         modifier = modifier.fillMaxSize(),
         topBar = {
             AppTopBar(title = stringResource(R.string.filter_title), onBack = onBack)
-        }
+        },
+        snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { innerPadding ->
         Column(modifier = Modifier.padding(innerPadding)) {
             Column(modifier = Modifier.padding(Dimens.ScreenPadding)) {
@@ -135,7 +153,11 @@ fun FilteredPlacesScreen(
                         verticalArrangement = Arrangement.spacedBy(Dimens.SpaceMedium)
                     ) {
                         items(uiState.places, key = { it.id }) { place ->
-                            PlaceCard(place = place, onClick = { onOpenPlace(place.id) })
+                            PlaceCard(
+                                place = place,
+                                onClick = { onOpenPlace(place.id) },
+                                onToggleSave = { onToggleSave(place) }
+                            )
                         }
                     }
                 }

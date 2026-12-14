@@ -2,9 +2,12 @@ package com.unseen.app.feature.feed
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.unseen.app.R
+import com.unseen.app.core.domain.model.Place
 import com.unseen.app.core.domain.model.PlaceCategory
 import com.unseen.app.core.domain.model.Province
 import com.unseen.app.core.domain.repository.PlaceRepository
+import com.unseen.app.core.domain.repository.SavedRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -17,7 +20,8 @@ import javax.inject.Inject
 
 @HiltViewModel
 class FilterViewModel @Inject constructor(
-    private val placeRepository: PlaceRepository
+    private val placeRepository: PlaceRepository,
+    private val savedRepository: SavedRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(FilterUiState())
@@ -52,6 +56,28 @@ class FilterViewModel @Inject constructor(
         _uiState.update { it.copy(selectedProvince = null, selectedCategory = null) }
         observeCachedPlaces(null, null)
         refresh(null, null)
+    }
+
+    fun onToggleSave(place: Place) {
+        viewModelScope.launch {
+            savedRepository.toggleSave(place.id, place.isSaved).fold(
+                onSuccess = {
+                    _uiState.update {
+                        it.copy(
+                            message = if (place.isSaved) R.string.saved_removed else R.string.saved_added
+                        )
+                    }
+                },
+                onFailure = { error ->
+                    println("[filter] save failed: ${error.message}")
+                    _uiState.update { it.copy(errorMessage = error.message) }
+                }
+            )
+        }
+    }
+
+    fun onMessageShown() {
+        _uiState.update { it.copy(message = null) }
     }
 
     fun onRetry() {

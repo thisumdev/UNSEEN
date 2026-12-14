@@ -21,6 +21,8 @@ fun FeedRoute(
         onOpenPlace = onOpenPlace,
         onOpenFilter = onOpenFilter,
         onCreatePlace = onCreatePlace,
-        onRetry = viewModel::refresh
+        onToggleSave = viewModel::onToggleSave,
+        onRetry = viewModel::refresh,
+        onMessageShown = viewModel::onMessageShown
     )
 }

@@ -11,12 +11,17 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import com.unseen.app.R
+import com.unseen.app.core.domain.model.Place
 import com.unseen.app.feature.feed.FeedUiState
 import com.unseen.app.ui.components.AppTopBar
 import com.unseen.app.ui.components.EmptyState
@@ -33,11 +38,24 @@ fun FeedScreen(
     onOpenPlace: (String) -> Unit,
     onOpenFilter: () -> Unit,
     onCreatePlace: () -> Unit,
+    onToggleSave: (Place) -> Unit,
     onRetry: () -> Unit,
+    onMessageShown: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val snackbarHostState = remember { SnackbarHostState() }
+    val message = uiState.message?.let { stringResource(it) }
+
+    LaunchedEffect(message) {
+        if (message != null) {
+            snackbarHostState.showSnackbar(message)
+            onMessageShown()
+        }
+    }
+
     Scaffold(
         modifier = modifier.fillMaxSize(),
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             AppTopBar(title = stringResource(R.string.app_name).uppercase()) {
                 IconButton(onClick = onOpenFilter) {
@@ -90,7 +108,11 @@ fun FeedScreen(
                         verticalArrangement = Arrangement.spacedBy(Dimens.SpaceMedium)
                     ) {
                         items(uiState.places, key = { it.id }) { place ->
-                            PlaceCard(place = place, onClick = { onOpenPlace(place.id) })
+                            PlaceCard(
+                                place = place,
+                                onClick = { onOpenPlace(place.id) },
+                                onToggleSave = { onToggleSave(place) }
+                            )
                         }
                     }
                 }

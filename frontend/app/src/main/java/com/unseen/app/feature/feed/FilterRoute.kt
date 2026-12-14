@@ -22,6 +22,8 @@ fun FilterRoute(
         onCategorySelected = viewModel::onCategorySelected,
         onApply = viewModel::onApply,
         onClear = viewModel::onClear,
-        onRetry = viewModel::onRetry
+        onToggleSave = viewModel::onToggleSave,
+        onRetry = viewModel::onRetry,
+        onMessageShown = viewModel::onMessageShown
     )
 }
