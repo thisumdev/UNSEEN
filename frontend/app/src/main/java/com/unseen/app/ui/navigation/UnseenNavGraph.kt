@@ -24,11 +24,17 @@ import com.unseen.app.R
 import com.unseen.app.core.domain.model.UserRole
 import com.unseen.app.feature.auth.LoginRoute
 import com.unseen.app.feature.auth.RegisterRoute
+import com.unseen.app.feature.comments.CommentsRoute
 import com.unseen.app.feature.feed.FeedRoute
 import com.unseen.app.feature.feed.FilterRoute
 import com.unseen.app.feature.place.CreateEditRoute
 import com.unseen.app.feature.place.PhotoGalleryRoute
 import com.unseen.app.feature.place.PlaceDetailsRoute
+import com.unseen.app.feature.profile.ProfileRoute
+import com.unseen.app.feature.report.ReportRoute
+import com.unseen.app.feature.saved.SavedRoute
+import com.unseen.app.feature.settings.SettingsRoute
+import com.unseen.app.feature.uploads.UploadsRoute
 import com.unseen.app.ui.components.MemberBottomBar
 import com.unseen.app.ui.components.isMemberTab
 import com.unseen.app.ui.theme.Dimens
@@ -115,6 +121,12 @@ private fun NavGraphBuilder.memberGraph(navController: NavHostController) {
                 onBack = { navController.popBackStack() },
                 onOpenGallery = { placeId ->
                     navController.navigate(UnseenDestinations.photoGallery(placeId))
+                },
+                onOpenComments = { placeId ->
+                    navController.navigate(UnseenDestinations.comments(placeId))
+                },
+                onOpenReport = { placeId ->
+                    navController.navigate(UnseenDestinations.report(placeId))
                 }
             )
         }
@@ -143,12 +155,57 @@ private fun NavGraphBuilder.memberGraph(navController: NavHostController) {
             )
         }
 
+        composable(
+            route = UnseenDestinations.COMMENTS,
+            arguments = listOf(navArgument("placeId") { type = NavType.StringType })
+        ) {
+            CommentsRoute(onBack = { navController.popBackStack() })
+        }
+
+        composable(
+            route = UnseenDestinations.REPORT,
+            arguments = listOf(navArgument("placeId") { type = NavType.StringType })
+        ) {
+            ReportRoute(onBack = { navController.popBackStack() })
+        }
+
         composable(UnseenDestinations.SAVED) {
-            PlaceholderScreen(stringResource(R.string.placeholder_saved))
+            SavedRoute(
+                onOpenPlace = { placeId ->
+                    navController.navigate(UnseenDestinations.placeDetails(placeId))
+                }
+            )
         }
 
         composable(UnseenDestinations.PROFILE) {
-            PlaceholderScreen(stringResource(R.string.placeholder_profile))
+            ProfileRoute(
+                onOpenMyUploads = { navController.navigate(UnseenDestinations.MY_UPLOADS) },
+                onOpenSettings = { navController.navigate(UnseenDestinations.SETTINGS) }
+            )
+        }
+
+        composable(UnseenDestinations.MY_UPLOADS) {
+            UploadsRoute(
+                onBack = { navController.popBackStack() },
+                onOpenPlace = { placeId ->
+                    navController.navigate(UnseenDestinations.placeDetails(placeId))
+                },
+                onEditPlace = { placeId ->
+                    navController.navigate(UnseenDestinations.placeEdit(placeId))
+                }
+            )
+        }
+
+        composable(UnseenDestinations.SETTINGS) {
+            SettingsRoute(
+                onBack = { navController.popBackStack() },
+                // Logging out must leave nothing behind, so the whole back stack goes.
+                onLoggedOut = {
+                    navController.navigate(UnseenDestinations.LOGIN) {
+                        popUpTo(0) { inclusive = true }
+                    }
+                }
+            )
         }
     }
 }

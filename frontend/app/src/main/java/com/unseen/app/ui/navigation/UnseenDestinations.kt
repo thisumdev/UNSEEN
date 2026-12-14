@@ -19,6 +19,10 @@ object UnseenDestinations {
     const val PLACE_DETAILS = "place/{placeId}"
     const val PHOTO_GALLERY = "gallery/{placeId}"
     const val PLACE_EDIT = "place/edit/{placeId}"
+    const val COMMENTS = "comments/{placeId}"
+    const val REPORT = "report/{placeId}"
+    const val MY_UPLOADS = "uploads"
+    const val SETTINGS = "settings"
 
     // The argument is filled in here so no caller has to build the string itself.
     fun placeDetails(placeId: String) = "place/$placeId"
@@ -26,4 +30,8 @@ object UnseenDestinations {
     fun photoGallery(placeId: String) = "gallery/$placeId"
 
     fun placeEdit(placeId: String) = "place/edit/$placeId"
+
+    fun comments(placeId: String) = "comments/$placeId"
+
+    fun report(placeId: String) = "report/$placeId"
 }

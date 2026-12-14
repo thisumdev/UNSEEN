@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -32,7 +33,13 @@ import com.unseen.app.ui.theme.Dimens
 // The feed card from the spec: cover photo 16:10, title, province and category chips,
 // like and comment counts. The counts are read-only here; liking happens on Place Details.
 @Composable
-fun PlaceCard(place: Place, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun PlaceCard(
+    place: Place,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    // Passed in by the lists that let a member bookmark straight from the card.
+    onToggleSave: (() -> Unit)? = null
+) {
     Card(
         modifier = modifier
             .fillMaxWidth()
@@ -88,6 +95,19 @@ fun PlaceCard(place: Place, onClick: () -> Unit, modifier: Modifier = Modifier) 
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
+                if (onToggleSave != null) {
+                    IconButton(onClick = onToggleSave) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_bookmark),
+                            contentDescription = stringResource(R.string.action_save_place),
+                            tint = if (place.isSaved) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            }
+                        )
+                    }
+                }
             }
         }
     }
