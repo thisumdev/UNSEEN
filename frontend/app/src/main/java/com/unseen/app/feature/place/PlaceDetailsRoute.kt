@@ -10,6 +10,8 @@ import com.unseen.app.ui.screens.place.PlaceDetailsScreen
 fun PlaceDetailsRoute(
     onBack: () -> Unit,
     onOpenGallery: (String) -> Unit,
+    onOpenComments: (String) -> Unit,
+    onOpenReport: (String) -> Unit,
     viewModel: PlaceDetailsViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -18,6 +20,11 @@ fun PlaceDetailsRoute(
         uiState = uiState,
         onBack = onBack,
         onOpenGallery = onOpenGallery,
-        onRetry = viewModel::refresh
+        onOpenComments = onOpenComments,
+        onOpenReport = onOpenReport,
+        onToggleLike = viewModel::onToggleLike,
+        onToggleSave = viewModel::onToggleSave,
+        onRetry = viewModel::refresh,
+        onMessageShown = viewModel::onMessageShown
     )
 }

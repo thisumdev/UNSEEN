@@ -3,7 +3,10 @@ package com.unseen.app.feature.place
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.unseen.app.R
+import com.unseen.app.core.domain.repository.EngagementRepository
 import com.unseen.app.core.domain.repository.PlaceRepository
+import com.unseen.app.core.domain.repository.SavedRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -16,6 +19,8 @@ import javax.inject.Inject
 @HiltViewModel
 class PlaceDetailsViewModel @Inject constructor(
     private val placeRepository: PlaceRepository,
+    private val engagementRepository: EngagementRepository,
+    private val savedRepository: SavedRepository,
     savedStateHandle: SavedStateHandle
 ) : ViewModel() {
 
@@ -54,5 +59,42 @@ class PlaceDetailsViewModel @Inject constructor(
                 }
             )
         }
+    }
+
+    // The like call writes the updated place into Room, so the heart redraws by itself.
+    fun onToggleLike() {
+        viewModelScope.launch {
+            engagementRepository.toggleLike(placeId).onFailure { error ->
+                println("[details] like failed: ${error.message}")
+                _uiState.update { it.copy(errorMessage = error.message) }
+            }
+        }
+    }
+
+    fun onToggleSave() {
+        val place = _uiState.value.place ?: return
+        viewModelScope.launch {
+            savedRepository.toggleSave(placeId, place.isSaved).fold(
+                onSuccess = {
+                    _uiState.update {
+                        it.copy(
+                            message = if (place.isSaved) {
+                                R.string.saved_removed
+                            } else {
+                                R.string.saved_added
+                            }
+                        )
+                    }
+                },
+                onFailure = { error ->
+                    println("[details] save failed: ${error.message}")
+                    _uiState.update { it.copy(errorMessage = error.message) }
+                }
+            )
+        }
+    }
+
+    fun onMessageShown() {
+        _uiState.update { it.copy(message = null) }
     }
 }
