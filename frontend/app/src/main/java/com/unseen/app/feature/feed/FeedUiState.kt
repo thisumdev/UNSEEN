@@ -10,5 +10,7 @@ data class FeedUiState(
     val isLoading: Boolean = true,
     val errorMessage: String? = null,
     // The snackbar text after bookmarking from a card, cleared once it has been shown.
-    @param:StringRes val message: Int? = null
+    @param:StringRes val message: Int? = null,
+    // No internet and an empty cache: there is nothing at all to draw, so screen 14 takes over.
+    val showNoNetwork: Boolean = false
 )
