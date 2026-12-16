@@ -20,6 +20,10 @@ interface PendingOperationDao {
     @Insert
     suspend fun insert(operation: PendingOperationEntity)
 
+    // Kept so a repeatedly failing action can be seen in the logs.
+    @Query("UPDATE pending_operations SET attempts = attempts + 1 WHERE id = :id")
+    suspend fun countAttempt(id: Long)
+
     @Delete
     suspend fun delete(operation: PendingOperationEntity)
 

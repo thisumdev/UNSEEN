@@ -2,7 +2,6 @@ package com.unseen.app.core.data.repository
 
 import com.unseen.app.core.data.local.UnseenDatabase
 import com.unseen.app.core.data.remote.UnseenApi
-import com.unseen.app.core.data.remote.dto.ErrorResponseDto
 import com.unseen.app.core.data.remote.dto.LoginRequestDto
 import com.unseen.app.core.data.remote.dto.RegisterRequestDto
 import com.unseen.app.core.data.remote.dto.TokenResponseDto
@@ -12,8 +11,6 @@ import com.unseen.app.core.domain.repository.AuthRepository
 import com.unseen.app.core.session.SessionManager
 import kotlinx.coroutines.flow.Flow
 import kotlinx.serialization.json.Json
-import retrofit2.HttpException
-import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -38,7 +35,7 @@ class AuthRepositoryImpl @Inject constructor(
             Result.success(storeSession(response))
         } catch (error: Exception) {
             println("[auth] register failed: ${error.javaClass.simpleName}")
-            Result.failure(Exception(readableMessage(error)))
+            Result.failure(Exception(readableMessage(error, json)))
         }
     }
 
@@ -49,7 +46,7 @@ class AuthRepositoryImpl @Inject constructor(
             Result.success(storeSession(response))
         } catch (error: Exception) {
             println("[auth] login failed: ${error.javaClass.simpleName}")
-            Result.failure(Exception(readableMessage(error)))
+            Result.failure(Exception(readableMessage(error, json)))
         }
     }
 
@@ -79,19 +76,4 @@ class AuthRepositoryImpl @Inject constructor(
         return session
     }
 
-    // Turns whatever went wrong into one sentence a screen can show.
-    private fun readableMessage(error: Exception): String = when (error) {
-        is IOException -> "No internet connection. Please try again."
-        is HttpException -> backendDetail(error) ?: "Something went wrong. Please try again."
-        else -> "Something went wrong. Please try again."
-    }
-
-    private fun backendDetail(error: HttpException): String? = try {
-        val body = error.response()?.errorBody()?.string()
-        if (body.isNullOrBlank()) null else json.decodeFromString<ErrorResponseDto>(body).detail
-    } catch (parseError: Exception) {
-        // FastAPI's own validation errors put a list in "detail", which does not parse here.
-        println("[auth] could not read the error body: $parseError")
-        null
-    }
 }

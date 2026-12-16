@@ -8,4 +8,40 @@ object UnseenDestinations {
     // Everyone signs in on the same screen; the stored role decides which area opens.
     const val MEMBER_GRAPH = "member"
     const val ADMIN_GRAPH = "admin"
+
+    // Member screens. The four tabs come first, then the screens opened from them.
+    const val FEED = "feed"
+    const val PLACE_CREATE = "place/create"
+    const val SAVED = "saved"
+    const val PROFILE = "profile"
+
+    const val FILTER = "filter"
+    const val PLACE_DETAILS = "place/{placeId}"
+    const val PHOTO_GALLERY = "gallery/{placeId}"
+    const val PLACE_EDIT = "place/edit/{placeId}"
+    const val COMMENTS = "comments/{placeId}"
+    const val REPORT = "report/{placeId}"
+    const val MY_UPLOADS = "uploads"
+    const val SETTINGS = "settings"
+
+    // Shown when there is no internet and nothing cached to fall back on.
+    const val NO_NETWORK = "no-network"
+
+    // Admin screens. The two tabs come first, then the review screen opened from the queue.
+    const val ADMIN_REPORTS = "admin/reports"
+    const val ADMIN_USERS = "admin/users"
+    const val ADMIN_REPORT_REVIEW = "admin/review/{placeId}"
+
+    // The argument is filled in here so no caller has to build the string itself.
+    fun placeDetails(placeId: String) = "place/$placeId"
+
+    fun photoGallery(placeId: String) = "gallery/$placeId"
+
+    fun placeEdit(placeId: String) = "place/edit/$placeId"
+
+    fun comments(placeId: String) = "comments/$placeId"
+
+    fun report(placeId: String) = "report/$placeId"
+
+    fun adminReportReview(placeId: String) = "admin/review/$placeId"
 }

@@ -37,7 +37,218 @@
     <string name="error_password_mismatch">The two passwords do not match</string>
     <string name="error_terms_required">Please accept the guidelines to continue</string>
 
-    <!-- Temporary: removed when the Feed and Reported Posts screens are built -->
-    <string name="placeholder_member_area">Signed in as a member. The Feed is built in the next step.</string>
-    <string name="placeholder_admin_area">Signed in as an admin. Reported Posts is built later.</string>
+    <!-- Shared actions and photo labels -->
+    <string name="action_back">Back</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_save">Save</string>
+    <string name="action_publish">Publish</string>
+    <string name="action_discard">Discard</string>
+    <string name="action_keep_editing">Keep editing</string>
+    <string name="action_try_again">Try Again</string>
+    <string name="action_open_list">Open the list</string>
+    <string name="photo_of_place">Photo of %1$s</string>
+    <string name="photo_none">No photo yet</string>
+    <string name="state_offline_banner">Offline — showing saved data</string>
+
+    <!-- Member tabs -->
+    <string name="tab_home">Home</string>
+    <string name="tab_create">Create</string>
+    <string name="tab_saved">Saved</string>
+    <string name="tab_profile">Profile</string>
+
+    <!-- Feed screen -->
+    <string name="feed_title">Discover Hidden Places</string>
+    <string name="feed_subtitle">Places shared by explorers across Sri Lanka</string>
+    <string name="feed_open_filter">Filter places</string>
+    <string name="feed_create_place">Create a place</string>
+    <string name="feed_empty">No places have been shared yet. Be the first to add one.</string>
+
+    <!-- Filtered Places screen -->
+    <string name="filter_title">Filtered Places</string>
+    <string name="filter_province_label">Province</string>
+    <string name="filter_category_label">Category</string>
+    <string name="filter_all_provinces">All provinces</string>
+    <string name="filter_clear">Clear Filters</string>
+    <string name="filter_apply">Apply Filter</string>
+    <string name="filter_no_matches">No places match these filters.</string>
+    <string name="filter_result_count">Showing %1$d places</string>
+
+    <!-- Place Details screen -->
+    <string name="details_title">Place Details</string>
+    <string name="details_about">About this place</string>
+    <string name="details_shared_by">Shared by %1$s on %2$s</string>
+    <string name="details_likes">%1$d likes</string>
+    <string name="details_comments">%1$d comments</string>
+    <string name="details_photo_count">%1$d photos</string>
+    <string name="details_view_all">View all</string>
+    <string name="details_not_found">This place is not available.</string>
+
+    <!-- Photo Gallery screen -->
+    <string name="gallery_title">Photo Gallery</string>
+    <string name="gallery_counter">%1$d / %2$d</string>
+
+    <!-- Create / Edit Place screen -->
+    <string name="create_title_new">Create Place</string>
+    <string name="create_title_edit">Edit Place</string>
+    <string name="create_field_title">Place Title</string>
+    <string name="create_field_category">Category</string>
+    <string name="create_field_province">Province</string>
+    <string name="create_field_location">Exact Location</string>
+    <string name="create_field_description">Place Description</string>
+    <string name="create_field_photos">Photos (%1$d of 5)</string>
+    <string name="create_hint_title">Diyaluma Upper Cascades</string>
+    <string name="create_hint_location">Badulla District, Koslanda - Poonagala Road</string>
+    <string name="create_hint_description">Tell the story of this place</string>
+    <string name="create_pick_category">Choose a category</string>
+    <string name="create_pick_province">Choose a province</string>
+    <string name="create_add_photo">Add</string>
+    <string name="create_remove_photo">Remove this photo</string>
+    <string name="create_photo_description">Selected photo</string>
+    <string name="create_description_counter">%1$d / 2000 characters</string>
+    <string name="create_action_publish">Publish Place</string>
+    <string name="create_action_save">Save Changes</string>
+
+    <!-- Create / Edit validation -->
+    <string name="error_title_length">The title needs between 3 and 120 characters</string>
+    <string name="error_province_required">Please choose a province</string>
+    <string name="error_category_required">Please choose a category</string>
+    <string name="error_location_length">The location needs between 3 and 200 characters</string>
+    <string name="error_description_length">The description needs between 10 and 2000 characters</string>
+    <string name="error_photo_limit">A place can have at most 5 photos</string>
+
+    <!-- Confirmation dialogs D1, D2 and D3 -->
+    <string name="dialog_publish_title">Publish post</string>
+    <string name="dialog_publish_message">Publish this place? It will be visible to the whole community.</string>
+    <string name="dialog_save_title">Save changes</string>
+    <string name="dialog_save_message">Save changes to this post?</string>
+    <string name="dialog_discard_title">Discard changes</string>
+    <string name="dialog_discard_message">Discard your changes? Anything you entered will be lost.</string>
+
+    <!-- Engagement actions -->
+    <string name="action_like">Like this place</string>
+    <string name="action_comments">Comments</string>
+    <string name="action_save_place">Save this place</string>
+    <string name="action_report">Report this post</string>
+    <string name="action_edit">Edit</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_submit">Submit</string>
+    <string name="action_done">Done</string>
+
+    <!-- Comments &amp; Reactions screen -->
+    <string name="comments_title">Comments</string>
+    <string name="comments_empty">No comments yet. Be the first to write one.</string>
+    <string name="comments_hint">Write a comment</string>
+    <string name="comments_send">Send the comment</string>
+    <string name="comments_cancel_edit">Cancel editing</string>
+    <string name="comments_added">Comment added</string>
+    <string name="comments_updated">Comment updated</string>
+    <string name="comments_deleted">Comment deleted</string>
+    <string name="comments_invalid">A comment needs between 1 and 500 characters</string>
+
+    <!-- Saved Places screen -->
+    <string name="saved_title">Saved Places</string>
+    <string name="saved_empty">You have not saved any places yet.</string>
+    <string name="saved_added">Place saved</string>
+    <string name="saved_removed">Removed from saved</string>
+
+    <!-- Profile screen -->
+    <string name="profile_title">Profile</string>
+    <string name="profile_uploads">Uploads</string>
+    <string name="profile_saved">Saved</string>
+    <string name="profile_my_uploads">My Uploads</string>
+    <string name="profile_not_loaded">Your profile could not be loaded.</string>
+
+    <!-- My Uploads screen -->
+    <string name="uploads_title">My Uploads</string>
+    <string name="uploads_empty">You have not posted a place yet.</string>
+    <string name="uploads_deleted">Post deleted</string>
+
+    <!-- Settings screen -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_appearance">Appearance</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_sync">Sync status</string>
+    <string name="settings_sync_done">All changes are synced</string>
+    <string name="settings_sync_waiting">%1$d changes waiting to sync</string>
+    <string name="settings_log_out">Log Out</string>
+
+    <!-- Report Post screen -->
+    <string name="report_title">Report Post</string>
+    <string name="report_question">Why are you reporting this post?</string>
+    <string name="report_reason_photo">Inappropriate photo</string>
+    <string name="report_reason_restricted">Restricted location (private, protected or not approved)</string>
+    <string name="report_reason_wrong_location">Wrong location</string>
+    <string name="report_reason_spam">Spam</string>
+    <string name="report_reason_other">Other</string>
+    <string name="report_details_label">Add details (optional)</string>
+    <string name="report_details_hint">Anything the moderators should know</string>
+    <string name="report_details_counter">%1$d / 300</string>
+    <string name="report_submit">Submit report</string>
+    <string name="report_sent_title">Report sent</string>
+    <string name="report_sent_message">The moderators will review this post.</string>
+    <string name="error_reason_required">Please choose a reason</string>
+
+    <!-- Confirmation dialogs D4, D5, D6, D7 and D12 -->
+    <string name="dialog_delete_post_title">Delete post</string>
+    <string name="dialog_delete_post_message">Delete ‘%1$s’? The post and its photos will be removed. This can\'t be undone.</string>
+    <string name="dialog_delete_comment_title">Delete comment</string>
+    <string name="dialog_delete_comment_message">Delete this comment?</string>
+    <string name="dialog_report_title">Submit report</string>
+    <string name="dialog_report_message">Send this report to the moderators?</string>
+    <string name="dialog_logout_title">Log out</string>
+    <string name="dialog_logout_message">Log out of UNSEEN? Unsynced changes will be sent first.</string>
+    <string name="dialog_unsynced_title">Unsynced changes</string>
+    <string name="dialog_unsynced_message">You have changes waiting to sync. Logging out now will discard them.</string>
+    <string name="dialog_unsynced_confirm">Log out anyway</string>
+    <string name="dialog_unsynced_cancel">Stay</string>
+
+    <!-- Admin tabs and shared admin text -->
+    <string name="tab_reported">Reported</string>
+    <string name="tab_users">Users</string>
+    <string name="admin_badge">Admin</string>
+
+    <!-- Reported Posts screen -->
+    <string name="admin_reports_title">Reported Posts</string>
+    <string name="admin_reports_count">%1$d posts need review</string>
+    <string name="admin_reports_subtitle">Sorted by most reports</string>
+    <string name="admin_reports_empty">No reports to review</string>
+    <string name="admin_report_count">%1$d reports</string>
+    <string name="admin_card_author">by %1$s</string>
+    <string name="admin_card_last_reported">Last reported %1$s</string>
+    <string name="admin_review">Review</string>
+
+    <!-- Report Review screen -->
+    <string name="admin_review_title">Report Review</string>
+    <string name="admin_reports_heading">Reports (%1$d)</string>
+    <string name="admin_reported_by">Reported by %1$s on %2$s</string>
+    <string name="admin_keep_post">Keep post</string>
+    <string name="admin_remove_post">Remove post</string>
+    <string name="admin_post_removed">Post removed</string>
+    <string name="admin_reports_closed">Reports closed — post kept</string>
+
+    <!-- User Management screen -->
+    <string name="admin_users_title">User Management</string>
+    <string name="admin_users_count">%1$d members</string>
+    <string name="admin_users_empty">There are no users yet.</string>
+    <string name="admin_user_counts">Joined %1$s • %2$d posts</string>
+    <string name="admin_user_reported">%1$d reported</string>
+    <string name="admin_delete_user">Delete user</string>
+    <string name="admin_user_deleted">User deleted</string>
+
+    <!-- Confirmation dialogs D8, D9, D10 and D11 -->
+    <string name="dialog_admin_logout_message">Log out? You\'ll need to sign in again to manage reports and users.</string>
+    <string name="dialog_remove_post_title">Remove post</string>
+    <string name="dialog_remove_post_message">Remove ‘%1$s’? The post and its photos will be deleted for everyone. This can\'t be undone.</string>
+    <string name="dialog_keep_post_title">Keep post</string>
+    <string name="dialog_keep_post_message">Keep this post? It stays visible and its reports will be closed.</string>
+    <string name="dialog_delete_user_title">Delete user</string>
+    <string name="dialog_delete_user_message">Delete %1$s? Their account, posts, photos and saved places will be permanently removed.</string>
+
+    <!-- No Network screen -->
+    <string name="no_network_title">No Internet Connection</string>
+    <string name="no_network_message">Please check your internet connection and try again.</string>
+
+    <!-- Offline sync -->
+    <string name="state_pending_sync">Waiting to sync</string>
 </resources>

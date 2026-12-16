@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.unseen.app.core.domain.model.UserRole
 import com.unseen.app.core.domain.repository.AuthRepository
+import com.unseen.app.core.domain.repository.ProfileRepository
 import com.unseen.app.ui.navigation.UnseenDestinations
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
@@ -17,8 +18,13 @@ import javax.inject.Inject
 // so nothing is drawn for that first moment and the user never sees Login flash past.
 @HiltViewModel
 class MainViewModel @Inject constructor(
-    authRepository: AuthRepository
+    authRepository: AuthRepository,
+    profileRepository: ProfileRepository
 ) : ViewModel() {
+
+    // The stored theme choice, or null while the app still follows the system setting.
+    val theme: StateFlow<String?> = profileRepository.theme
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     val startDestination: StateFlow<String?> = authRepository.session
         // Only the first value matters: a NavHost reads its start destination once.

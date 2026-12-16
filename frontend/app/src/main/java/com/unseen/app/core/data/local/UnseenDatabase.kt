@@ -20,7 +20,8 @@ import com.unseen.app.core.data.local.entity.SavedCacheEntity
         ProfileCacheEntity::class,
         PendingOperationEntity::class
     ],
-    version = 1,
+    // Version 2 added the "waiting to sync" marker on a cached place.
+    version = 2,
     exportSchema = false
 )
 @TypeConverters(Converters::class)

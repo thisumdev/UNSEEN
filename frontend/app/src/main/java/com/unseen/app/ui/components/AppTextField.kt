@@ -31,10 +31,11 @@ fun AppTextField(
     value: String,
     onValueChange: (String) -> Unit,
     placeholder: String,
-    @DrawableRes leadingIcon: Int,
     modifier: Modifier = Modifier,
+    @DrawableRes leadingIcon: Int? = null,
     keyboardType: KeyboardType = KeyboardType.Text,
     imeAction: ImeAction = ImeAction.Next,
+    singleLine: Boolean = true,
     isPassword: Boolean = false,
     passwordVisible: Boolean = false,
     onToggleVisibility: (() -> Unit)? = null,
@@ -56,7 +57,10 @@ fun AppTextField(
                 .fillMaxWidth()
                 .heightIn(min = Dimens.TouchTarget),
             placeholder = { Text(placeholder, style = MaterialTheme.typography.bodyMedium) },
-            leadingIcon = { Icon(painterResource(leadingIcon), contentDescription = null) },
+            // The long description field has no icon, so the slot stays empty there.
+            leadingIcon = leadingIcon?.let { icon ->
+                { Icon(painterResource(icon), contentDescription = null) }
+            },
             trailingIcon = {
                 if (isPassword && onToggleVisibility != null) {
                     TextButton(onClick = onToggleVisibility) {
@@ -72,7 +76,7 @@ fun AppTextField(
             },
             keyboardOptions = KeyboardOptions(keyboardType = keyboardType, imeAction = imeAction),
             isError = error != null,
-            singleLine = true,
+            singleLine = singleLine,
             shape = MaterialTheme.shapes.medium
         )
 

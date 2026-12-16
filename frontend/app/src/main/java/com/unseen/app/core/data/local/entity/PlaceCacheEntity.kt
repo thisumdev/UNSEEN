@@ -22,5 +22,8 @@ data class PlaceCacheEntity(
     val isSaved: Boolean,
     // Kept as the ISO text the API sends; the app only sorts and displays them.
     val createdAt: String,
-    val updatedAt: String
+    val updatedAt: String,
+    // True while a like or bookmark on this place is still sitting in the outbox. The next
+    // refresh from the server overwrites the row, which is fine: by then it has been sent.
+    val hasPendingChange: Boolean = false
 )
