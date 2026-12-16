@@ -4,8 +4,11 @@ import com.unseen.app.core.data.local.dao.PlaceDao
 import com.unseen.app.core.data.remote.UnseenApi
 import com.unseen.app.core.data.remote.dto.CommentRequestDto
 import com.unseen.app.core.data.remote.dto.CommentResponseDto
+import com.unseen.app.core.data.sync.Outbox
+import com.unseen.app.core.data.sync.PendingOperationType
 import com.unseen.app.core.domain.model.Comment
 import com.unseen.app.core.domain.repository.EngagementRepository
+import com.unseen.app.core.session.ConnectivityObserver
 import kotlinx.serialization.json.Json
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -14,11 +17,19 @@ import javax.inject.Singleton
 class EngagementRepositoryImpl @Inject constructor(
     private val api: UnseenApi,
     private val placeDao: PlaceDao,
+    private val outbox: Outbox,
+    private val connectivityObserver: ConnectivityObserver,
     private val json: Json
 ) : EngagementRepository {
 
     override suspend fun toggleLike(placeId: String): Result<Unit> {
         println("[engagement] toggling the like on $placeId")
+
+        // Offline the heart still fills: Room is changed now and the call is queued for later.
+        if (!connectivityObserver.isOnline()) {
+            return queueLike(placeId)
+        }
+
         return try {
             // The like call answers with the whole updated place, so the cache is written
             // from that answer and every screen showing the place updates itself.
@@ -29,6 +40,33 @@ class EngagementRepositoryImpl @Inject constructor(
             println("[engagement] like failed on $placeId: ${error.javaClass.simpleName}")
             Result.failure(Exception(readableMessage(error, json)))
         }
+    }
+
+    // Flips the cached like by hand, marks the place as waiting and puts it in the outbox.
+    private suspend fun queueLike(placeId: String): Result<Unit> = try {
+        val cached = placeDao.placeById(placeId)
+        if (cached == null) {
+            Result.failure(Exception("This place is not available offline."))
+        } else {
+            placeDao.upsertAll(
+                listOf(
+                    cached.copy(
+                        isLiked = !cached.isLiked,
+                        likeCount = if (cached.isLiked) {
+                            (cached.likeCount - 1).coerceAtLeast(0)
+                        } else {
+                            cached.likeCount + 1
+                        },
+                        hasPendingChange = true
+                    )
+                )
+            )
+            outbox.add(PendingOperationType.LIKE, placeId)
+            Result.success(Unit)
+        }
+    } catch (error: Exception) {
+        println("[engagement] could not queue the like on $placeId: $error")
+        Result.failure(Exception("Could not save your like. Please try again."))
     }
 
     override suspend fun comments(placeId: String): Result<List<Comment>> = try {

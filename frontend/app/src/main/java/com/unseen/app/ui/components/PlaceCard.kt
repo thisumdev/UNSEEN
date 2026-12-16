@@ -78,6 +78,10 @@ fun PlaceCard(
             Row(horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSmall)) {
                 AppChip(place.province)
                 AppChip(place.category)
+                // Warm Gold marker while a like or bookmark on this place is still queued.
+                if (place.hasPendingChange) {
+                    PendingSyncChip()
+                }
             }
 
             Spacer(Modifier.height(Dimens.SpaceSmall))
@@ -143,6 +147,24 @@ private fun CoverPhoto(url: String?, title: String) {
                 contentScale = ContentScale.Crop
             )
         }
+    }
+}
+
+@Composable
+private fun PendingSyncChip() {
+    Surface(
+        shape = MaterialTheme.shapes.small,
+        color = MaterialTheme.colorScheme.tertiary,
+        contentColor = MaterialTheme.colorScheme.onTertiary
+    ) {
+        Text(
+            text = stringResource(R.string.state_pending_sync),
+            style = MaterialTheme.typography.labelMedium,
+            modifier = Modifier.padding(
+                horizontal = Dimens.SpaceSmall,
+                vertical = Dimens.SpaceExtraSmall
+            )
+        )
     }
 }
 

@@ -24,6 +24,7 @@ fun PlaceResponseDto.toEntity(): PlaceCacheEntity = PlaceCacheEntity(
     updatedAt = updatedAt
 )
 
+// A fresh place from the server has nothing queued, so toEntity leaves the marker at false.
 fun PlaceCacheEntity.toPlace(): Place = Place(
     id = id,
     authorId = authorId,
@@ -39,5 +40,6 @@ fun PlaceCacheEntity.toPlace(): Place = Place(
     isLiked = isLiked,
     isSaved = isSaved,
     createdAt = createdAt,
-    updatedAt = updatedAt
+    updatedAt = updatedAt,
+    hasPendingChange = hasPendingChange
 )

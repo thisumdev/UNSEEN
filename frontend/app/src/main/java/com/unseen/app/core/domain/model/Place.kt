@@ -16,7 +16,9 @@ data class Place(
     val isLiked: Boolean,
     val isSaved: Boolean,
     val createdAt: String,
-    val updatedAt: String
+    val updatedAt: String,
+    // True while a like or bookmark on this place is still waiting in the outbox.
+    val hasPendingChange: Boolean = false
 )
 
 // What the Create / Edit Place form sends. Photos travel separately because they are uploaded files.

@@ -31,9 +31,20 @@ interface PlaceDao {
     @Query("SELECT * FROM places_cache WHERE id = :placeId")
     fun observePlace(placeId: String): Flow<PlaceCacheEntity?>
 
+    // An offline write has to read the cached row first so it can change it by hand.
+    @Query("SELECT * FROM places_cache WHERE id = :placeId")
+    suspend fun placeById(placeId: String): PlaceCacheEntity?
+
     // Saving happens on the card and on the details screen, so only that one flag changes.
     @Query("UPDATE places_cache SET isSaved = :isSaved WHERE id = :placeId")
     suspend fun setSaved(placeId: String, isSaved: Boolean)
+
+    // The "Waiting to sync" marker, set when a write is queued and cleared once it is sent.
+    @Query("UPDATE places_cache SET hasPendingChange = :pending WHERE id = :placeId")
+    suspend fun setPendingChange(placeId: String, pending: Boolean)
+
+    @Query("UPDATE places_cache SET hasPendingChange = 0")
+    suspend fun clearPendingChanges()
 
     // One transaction, so the feed never flashes an empty list while it is being replaced.
     @Transaction
