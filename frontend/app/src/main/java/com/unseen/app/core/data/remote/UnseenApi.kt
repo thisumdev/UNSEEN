@@ -1,5 +1,8 @@
 package com.unseen.app.core.data.remote
 
+import com.unseen.app.core.data.remote.dto.AdminReportCardDto
+import com.unseen.app.core.data.remote.dto.AdminReportDetailDto
+import com.unseen.app.core.data.remote.dto.AdminUserCardDto
 import com.unseen.app.core.data.remote.dto.CommentRequestDto
 import com.unseen.app.core.data.remote.dto.CommentResponseDto
 import com.unseen.app.core.data.remote.dto.LoginRequestDto
@@ -11,6 +14,7 @@ import com.unseen.app.core.data.remote.dto.RefreshRequestDto
 import com.unseen.app.core.data.remote.dto.RegisterRequestDto
 import com.unseen.app.core.data.remote.dto.ReportRequestDto
 import com.unseen.app.core.data.remote.dto.ReportResponseDto
+import com.unseen.app.core.data.remote.dto.ResolveRequestDto
 import com.unseen.app.core.data.remote.dto.TokenResponseDto
 import okhttp3.MultipartBody
 import retrofit2.http.Body
@@ -24,8 +28,7 @@ import retrofit2.http.Part
 import retrofit2.http.Path
 import retrofit2.http.Query
 
-// Every call the app makes to the FastAPI backend. The admin calls are added in the step
-// that builds those screens.
+// Every call the app makes to the FastAPI backend.
 interface UnseenApi {
 
     @POST("auth/register")
@@ -116,4 +119,23 @@ interface UnseenApi {
 
     @POST("reports")
     suspend fun createReport(@Body body: ReportRequestDto): ReportResponseDto
+
+    // Admin routes. The backend answers 403 unless the account's role is ADMIN.
+    @GET("admin/reports")
+    suspend fun getAdminReports(): List<AdminReportCardDto>
+
+    @GET("admin/reports/{placeId}")
+    suspend fun getAdminReport(@Path("placeId") placeId: String): AdminReportDetailDto
+
+    @PATCH("admin/reports/{placeId}")
+    suspend fun resolveAdminReport(
+        @Path("placeId") placeId: String,
+        @Body body: ResolveRequestDto
+    )
+
+    @GET("admin/users")
+    suspend fun getAdminUsers(): List<AdminUserCardDto>
+
+    @DELETE("admin/users/{userId}")
+    suspend fun deleteAdminUser(@Path("userId") userId: String)
 }

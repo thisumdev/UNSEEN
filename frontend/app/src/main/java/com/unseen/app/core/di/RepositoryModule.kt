@@ -1,5 +1,6 @@
 package com.unseen.app.core.di
 
+import com.unseen.app.core.data.repository.AdminRepositoryImpl
 import com.unseen.app.core.data.repository.AuthRepositoryImpl
 import com.unseen.app.core.data.repository.EngagementRepositoryImpl
 import com.unseen.app.core.data.repository.PlaceRepositoryImpl
@@ -7,6 +8,7 @@ import com.unseen.app.core.data.repository.ProfileRepositoryImpl
 import com.unseen.app.core.data.repository.ReportRepositoryImpl
 import com.unseen.app.core.data.repository.SavedRepositoryImpl
 import com.unseen.app.core.data.repository.SyncRepositoryImpl
+import com.unseen.app.core.domain.repository.AdminRepository
 import com.unseen.app.core.domain.repository.AuthRepository
 import com.unseen.app.core.domain.repository.EngagementRepository
 import com.unseen.app.core.domain.repository.PlaceRepository
@@ -52,4 +54,8 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindSyncRepository(impl: SyncRepositoryImpl): SyncRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindAdminRepository(impl: AdminRepositoryImpl): AdminRepository
 }
