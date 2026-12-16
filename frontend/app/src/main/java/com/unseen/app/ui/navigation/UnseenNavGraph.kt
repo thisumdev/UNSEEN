@@ -1,16 +1,14 @@
 package com.unseen.app.ui.navigation
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -22,6 +20,10 @@ import androidx.navigation.navArgument
 import androidx.navigation.navigation
 import com.unseen.app.R
 import com.unseen.app.core.domain.model.UserRole
+import com.unseen.app.feature.admin.AdminViewModel
+import com.unseen.app.feature.admin.reports.ReportReviewRoute
+import com.unseen.app.feature.admin.reports.ReportedPostsRoute
+import com.unseen.app.feature.admin.users.UsersRoute
 import com.unseen.app.feature.auth.LoginRoute
 import com.unseen.app.feature.auth.RegisterRoute
 import com.unseen.app.feature.comments.CommentsRoute
@@ -35,9 +37,12 @@ import com.unseen.app.feature.report.ReportRoute
 import com.unseen.app.feature.saved.SavedRoute
 import com.unseen.app.feature.settings.SettingsRoute
 import com.unseen.app.feature.uploads.UploadsRoute
+import com.unseen.app.ui.components.AdminBottomBar
+import com.unseen.app.ui.components.ConfirmDialog
 import com.unseen.app.ui.components.MemberBottomBar
+import com.unseen.app.ui.components.isAdminTab
 import com.unseen.app.ui.components.isMemberTab
-import com.unseen.app.ui.theme.Dimens
+import com.unseen.app.ui.screens.network.NoNetworkScreen
 
 @Composable
 fun UnseenNavGraph(
@@ -48,14 +53,31 @@ fun UnseenNavGraph(
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
 
+    // Log out is the same for all three admin screens, so one ViewModel serves the whole area.
+    val adminViewModel: AdminViewModel = hiltViewModel()
+    val adminState by adminViewModel.uiState.collectAsStateWithLifecycle()
+
+    LaunchedEffect(adminState.isLoggedOut) {
+        if (adminState.isLoggedOut) {
+            navController.navigate(UnseenDestinations.LOGIN) {
+                popUpTo(0) { inclusive = true }
+            }
+        }
+    }
+
     Scaffold(
         modifier = modifier,
         bottomBar = {
-            // The tab bar belongs to the member tabs only, not to details, gallery or auth.
+            // The tab bar belongs to the tab screens only, not to details, review or auth.
             if (isMemberTab(currentRoute)) {
                 MemberBottomBar(
                     currentRoute = currentRoute,
                     onSelectTab = { route -> navController.openTab(route) }
+                )
+            } else if (isAdminTab(currentRoute)) {
+                AdminBottomBar(
+                    currentRoute = currentRoute,
+                    onSelectTab = { route -> navController.openAdminTab(route) }
                 )
             }
         }
@@ -81,10 +103,25 @@ fun UnseenNavGraph(
 
             memberGraph(navController)
 
-            composable(UnseenDestinations.ADMIN_GRAPH) {
-                PlaceholderScreen(stringResource(R.string.placeholder_admin_area))
+            adminGraph(navController, onLogout = adminViewModel::onLogoutClicked)
+
+            // Screen 14, reached from any screen that has no internet and nothing cached.
+            composable(UnseenDestinations.NO_NETWORK) {
+                NoNetworkScreen(onTryAgain = { navController.popBackStack() })
             }
         }
+    }
+
+    // D8: the admin log out, asked once for the whole admin area.
+    if (adminState.showLogoutDialog) {
+        ConfirmDialog(
+            title = stringResource(R.string.dialog_logout_title),
+            message = stringResource(R.string.dialog_admin_logout_message),
+            confirmText = stringResource(R.string.settings_log_out),
+            cancelText = stringResource(R.string.action_cancel),
+            onConfirm = adminViewModel::onConfirmLogout,
+            onDismiss = adminViewModel::onDismissDialog
+        )
     }
 }
 
@@ -100,7 +137,8 @@ private fun NavGraphBuilder.memberGraph(navController: NavHostController) {
                     navController.navigate(UnseenDestinations.placeDetails(placeId))
                 },
                 onOpenFilter = { navController.navigate(UnseenDestinations.FILTER) },
-                onCreatePlace = { navController.navigate(UnseenDestinations.PLACE_CREATE) }
+                onCreatePlace = { navController.navigate(UnseenDestinations.PLACE_CREATE) },
+                onNoNetwork = { navController.navigate(UnseenDestinations.NO_NETWORK) }
             )
         }
 
@@ -210,6 +248,41 @@ private fun NavGraphBuilder.memberGraph(navController: NavHostController) {
     }
 }
 
+// The admin area: the two tabs plus the review screen opened from the queue.
+private fun NavGraphBuilder.adminGraph(
+    navController: NavHostController,
+    onLogout: () -> Unit
+) {
+    navigation(
+        route = UnseenDestinations.ADMIN_GRAPH,
+        startDestination = UnseenDestinations.ADMIN_REPORTS
+    ) {
+        composable(UnseenDestinations.ADMIN_REPORTS) {
+            ReportedPostsRoute(
+                onOpenReview = { placeId ->
+                    navController.navigate(UnseenDestinations.adminReportReview(placeId))
+                },
+                onLogout = onLogout,
+                onNoNetwork = { navController.navigate(UnseenDestinations.NO_NETWORK) }
+            )
+        }
+
+        composable(
+            route = UnseenDestinations.ADMIN_REPORT_REVIEW,
+            arguments = listOf(navArgument("placeId") { type = NavType.StringType })
+        ) {
+            ReportReviewRoute(
+                onBack = { navController.popBackStack() },
+                onLogout = onLogout
+            )
+        }
+
+        composable(UnseenDestinations.ADMIN_USERS) {
+            UsersRoute(onLogout = onLogout)
+        }
+    }
+}
+
 // Clears Login and Register off the back stack, so the system back button cannot return to them.
 private fun NavHostController.openAreaFor(role: UserRole) {
     val destination = if (role == UserRole.ADMIN) {
@@ -231,22 +304,18 @@ private fun NavHostController.openTab(route: String) {
     }
 }
 
+// The admin tabs behave like the member ones: one copy each, restored where it was left.
+private fun NavHostController.openAdminTab(route: String) {
+    navigate(route) {
+        popUpTo(UnseenDestinations.ADMIN_REPORTS) { saveState = true }
+        launchSingleTop = true
+        restoreState = true
+    }
+}
+
 // After publishing or saving, the form is replaced by the place it just wrote.
 private fun NavHostController.openSavedPlace(placeId: String) {
     navigate(UnseenDestinations.placeDetails(placeId)) {
         popUpTo(UnseenDestinations.FEED)
-    }
-}
-
-// Temporary: stands in until the Saved, Profile and admin screens are built.
-@Composable
-private fun PlaceholderScreen(text: String) {
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(Dimens.ScreenPadding),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(text = text, style = MaterialTheme.typography.titleMedium)
     }
 }
