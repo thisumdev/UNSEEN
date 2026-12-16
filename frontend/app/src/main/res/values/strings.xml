@@ -203,6 +203,52 @@
     <string name="dialog_unsynced_confirm">Log out anyway</string>
     <string name="dialog_unsynced_cancel">Stay</string>
 
-    <!-- Temporary: removed when the Reported Posts screens are built -->
-    <string name="placeholder_admin_area">Signed in as an admin. Reported Posts is built later.</string>
+    <!-- Admin tabs and shared admin text -->
+    <string name="tab_reported">Reported</string>
+    <string name="tab_users">Users</string>
+    <string name="admin_badge">Admin</string>
+
+    <!-- Reported Posts screen -->
+    <string name="admin_reports_title">Reported Posts</string>
+    <string name="admin_reports_count">%1$d posts need review</string>
+    <string name="admin_reports_subtitle">Sorted by most reports</string>
+    <string name="admin_reports_empty">No reports to review</string>
+    <string name="admin_report_count">%1$d reports</string>
+    <string name="admin_card_author">by %1$s</string>
+    <string name="admin_card_last_reported">Last reported %1$s</string>
+    <string name="admin_review">Review</string>
+
+    <!-- Report Review screen -->
+    <string name="admin_review_title">Report Review</string>
+    <string name="admin_reports_heading">Reports (%1$d)</string>
+    <string name="admin_reported_by">Reported by %1$s on %2$s</string>
+    <string name="admin_keep_post">Keep post</string>
+    <string name="admin_remove_post">Remove post</string>
+    <string name="admin_post_removed">Post removed</string>
+    <string name="admin_reports_closed">Reports closed — post kept</string>
+
+    <!-- User Management screen -->
+    <string name="admin_users_title">User Management</string>
+    <string name="admin_users_count">%1$d members</string>
+    <string name="admin_users_empty">There are no users yet.</string>
+    <string name="admin_user_counts">Joined %1$s • %2$d posts</string>
+    <string name="admin_user_reported">%1$d reported</string>
+    <string name="admin_delete_user">Delete user</string>
+    <string name="admin_user_deleted">User deleted</string>
+
+    <!-- Confirmation dialogs D8, D9, D10 and D11 -->
+    <string name="dialog_admin_logout_message">Log out? You\'ll need to sign in again to manage reports and users.</string>
+    <string name="dialog_remove_post_title">Remove post</string>
+    <string name="dialog_remove_post_message">Remove ‘%1$s’? The post and its photos will be deleted for everyone. This can\'t be undone.</string>
+    <string name="dialog_keep_post_title">Keep post</string>
+    <string name="dialog_keep_post_message">Keep this post? It stays visible and its reports will be closed.</string>
+    <string name="dialog_delete_user_title">Delete user</string>
+    <string name="dialog_delete_user_message">Delete %1$s? Their account, posts, photos and saved places will be permanently removed.</string>
+
+    <!-- No Network screen -->
+    <string name="no_network_title">No Internet Connection</string>
+    <string name="no_network_message">Please check your internet connection and try again.</string>
+
+    <!-- Offline sync -->
+    <string name="state_pending_sync">Waiting to sync</string>
 </resources>
