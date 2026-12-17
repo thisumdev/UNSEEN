@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.unseen.app.R
 import com.unseen.app.core.domain.repository.AuthRepository
+import com.unseen.app.core.domain.repository.ProfileRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -12,9 +13,12 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+private const val MAX_BIO = 200
+
 @HiltViewModel
 class RegisterViewModel @Inject constructor(
-    private val authRepository: AuthRepository
+    private val authRepository: AuthRepository,
+    private val profileRepository: ProfileRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(RegisterUiState())
@@ -29,7 +33,14 @@ class RegisterViewModel @Inject constructor(
     }
 
     fun onPasswordChange(value: String) {
-        _uiState.update { it.copy(password = value, passwordError = null, errorMessage = null) }
+        _uiState.update {
+            it.copy(
+                password = value,
+                passwordStrength = strengthOf(value),
+                passwordError = null,
+                errorMessage = null
+            )
+        }
     }
 
     fun onConfirmPasswordChange(value: String) {
@@ -44,7 +55,21 @@ class RegisterViewModel @Inject constructor(
         _uiState.update { it.copy(acceptedTerms = accepted, termsError = null) }
     }
 
-    fun onSubmit() {
+    fun onPhotoPicked(uri: String) {
+        _uiState.update { it.copy(photoUri = uri) }
+    }
+
+    fun onBioChange(value: String) {
+        if (value.length > MAX_BIO) return
+        _uiState.update { it.copy(bio = value) }
+    }
+
+    fun onBackToDetails() {
+        _uiState.update { it.copy(step = RegisterStep.DETAILS, errorMessage = null) }
+    }
+
+    /** First page: check the form, then move on to the profile setup page. */
+    fun onContinue() {
         val state = _uiState.value
         val name = state.fullName.trim()
 
@@ -69,20 +94,64 @@ class RegisterViewModel @Inject constructor(
             return
         }
 
+        println("[register] details accepted, opening account setup")
+        _uiState.update { it.copy(step = RegisterStep.SETUP) }
+    }
+
+    /** Second page: create the account, then upload the photo if one was picked. */
+    fun onSubmit() {
+        val state = _uiState.value
+
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
 
-            val result = authRepository.register(state.email.trim(), state.password, name)
+            val result = authRepository.register(
+                email = state.email.trim(),
+                password = state.password,
+                displayName = state.fullName.trim(),
+                bio = state.bio.trim().ifBlank { null }
+            )
             result.fold(
                 onSuccess = { session ->
                     println("[register] created account as ${session.role}")
+                    // A failed photo upload must not undo a good registration, so it only logs.
+                    val photoUri = state.photoUri
+                    if (photoUri != null) {
+                        profileRepository.saveAvatar(photoUri).onFailure { error ->
+                            println("[register] profile photo not saved: ${error.message}")
+                        }
+                    }
                     _uiState.update { it.copy(isLoading = false, signedInAs = session.role) }
                 },
                 onFailure = { error ->
                     println("[register] failed: ${error.message}")
-                    _uiState.update { it.copy(isLoading = false, errorMessage = error.message) }
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            step = RegisterStep.DETAILS,
+                            errorMessage = error.message
+                        )
+                    }
                 }
             )
+        }
+    }
+
+    // Length does most of the work; mixing letters, digits and symbols lifts it the rest of the way.
+    private fun strengthOf(password: String): PasswordStrength {
+        if (password.isEmpty()) return PasswordStrength.NONE
+
+        val kinds = listOf(
+            password.any { it.isLowerCase() },
+            password.any { it.isUpperCase() },
+            password.any { it.isDigit() },
+            password.any { !it.isLetterOrDigit() }
+        ).count { it }
+
+        return when {
+            password.length >= 12 && kinds >= 3 -> PasswordStrength.STRONG
+            password.length >= 8 && kinds >= 2 -> PasswordStrength.MEDIUM
+            else -> PasswordStrength.WEAK
         }
     }
 }

@@ -15,6 +15,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Icon
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.dp
 import com.unseen.app.R
 import com.unseen.app.core.domain.model.Comment
 import com.unseen.app.ui.theme.Dimens
@@ -35,21 +41,39 @@ fun CommentItem(
         color = MaterialTheme.colorScheme.surface
     ) {
         Column(modifier = Modifier.padding(Dimens.SpaceMedium)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = comment.authorName,
-                    style = MaterialTheme.typography.labelLarge,
-                    modifier = Modifier.weight(1f)
-                )
-                Text(
-                    // The API sends an ISO timestamp; the first ten characters are the date.
-                    text = comment.createdAt.take(10),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSmall)
+            ) {
+                Surface(
+                    modifier = Modifier.size(36.dp),
+                    shape = CircleShape,
+                    color = MaterialTheme.colorScheme.surfaceVariant
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_person),
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                }
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = comment.authorName,
+                        style = MaterialTheme.typography.labelLarge
+                    )
+                    Text(
+                        // The API sends an ISO timestamp; the date part is enough here.
+                        text = comment.createdAt.take(10),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
 
-            Spacer(Modifier.height(Dimens.SpaceExtraSmall))
+            Spacer(Modifier.height(Dimens.SpaceSmall))
             Text(text = comment.text, style = MaterialTheme.typography.bodyMedium)
 
             if (isMine) {

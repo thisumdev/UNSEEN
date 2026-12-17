@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
@@ -19,6 +20,7 @@ import com.unseen.app.ui.components.AdminTopBar
 import com.unseen.app.ui.components.EmptyState
 import com.unseen.app.ui.components.ErrorState
 import com.unseen.app.ui.components.LoadingState
+import com.unseen.app.ui.components.ListHeader
 import com.unseen.app.ui.components.ReportedPostCard
 import com.unseen.app.ui.theme.Dimens
 
@@ -32,6 +34,8 @@ fun ReportedPostsScreen(
     modifier: Modifier = Modifier
 ) {
     Scaffold(
+        // The nav graph already pads for the system bars; this one must not pad again.
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         modifier = modifier.fillMaxSize(),
         topBar = {
             AdminTopBar(
@@ -50,23 +54,12 @@ fun ReportedPostsScreen(
                 uiState.posts.isEmpty() -> EmptyState(stringResource(R.string.admin_reports_empty))
 
                 else -> {
-                    Text(
-                        text = stringResource(
+                    ListHeader(
+                        title = stringResource(
                             R.string.admin_reports_count,
                             uiState.posts.size
                         ),
-                        style = MaterialTheme.typography.titleLarge,
-                        modifier = Modifier.padding(
-                            start = Dimens.ScreenPadding,
-                            end = Dimens.ScreenPadding,
-                            top = Dimens.SpaceSmall
-                        )
-                    )
-                    Text(
-                        text = stringResource(R.string.admin_reports_subtitle),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(horizontal = Dimens.ScreenPadding)
+                        subtitle = stringResource(R.string.admin_reports_subtitle)
                     )
                     LazyColumn(
                         contentPadding = PaddingValues(Dimens.ScreenPadding),

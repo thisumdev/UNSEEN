@@ -9,7 +9,9 @@ import kotlinx.serialization.Serializable
 data class RegisterRequestDto(
     @SerialName("email") val email: String,
     @SerialName("password") val password: String,
-    @SerialName("display_name") val displayName: String
+    @SerialName("display_name") val displayName: String,
+    // Left out of the request when the member skipped the description.
+    @SerialName("bio") val bio: String? = null
 )
 
 @Serializable

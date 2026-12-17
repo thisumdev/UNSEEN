@@ -1,5 +1,6 @@
 package com.unseen.app.ui.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,26 +13,29 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.unseen.app.R
 import com.unseen.app.core.domain.model.Place
 import com.unseen.app.ui.theme.Dimens
 
-// The feed card from the spec: cover photo 16:10, title, province and category chips,
-// like and comment counts. The counts are read-only here; liking happens on Place Details.
+// The feed card from the design: a 16:10 cover with the category badge and the bookmark
+// floating on it, then the title, the location, the author strip and the two counts.
 @Composable
 fun PlaceCard(
     place: Place,
@@ -46,7 +50,22 @@ fun PlaceCard(
             .clickable(onClick = onClick),
         shape = MaterialTheme.shapes.medium
     ) {
-        CoverPhoto(place.photoUrls.firstOrNull(), place.title)
+        Box {
+            CoverPhoto(place.photoUrls.firstOrNull(), place.title)
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(Dimens.SpaceSmall),
+                verticalAlignment = Alignment.Top
+            ) {
+                OverlayBadge(place.category)
+                Spacer(Modifier.weight(1f))
+                if (onToggleSave != null) {
+                    BookmarkButton(isSaved = place.isSaved, onClick = onToggleSave)
+                }
+            }
+        }
 
         Column(modifier = Modifier.padding(Dimens.SpaceMedium)) {
             Text(
@@ -66,7 +85,7 @@ fun PlaceCard(
                 )
                 Spacer(Modifier.size(Dimens.SpaceExtraSmall))
                 Text(
-                    text = place.exactLocation,
+                    text = place.exactLocation + " • " + place.province,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
@@ -74,45 +93,109 @@ fun PlaceCard(
                 )
             }
 
+            Spacer(Modifier.height(Dimens.SpaceMedium))
+            AuthorStrip(place)
+
             Spacer(Modifier.height(Dimens.SpaceSmall))
-            Row(horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSmall)) {
-                AppChip(place.province)
-                AppChip(place.category)
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceLarge)
+            ) {
+                CountLabel(R.drawable.ic_favorite, place.likeCount)
+                CountLabel(R.drawable.ic_comment, place.commentCount)
+                Spacer(Modifier.weight(1f))
                 // Warm Gold marker while a like or bookmark on this place is still queued.
                 if (place.hasPendingChange) {
                     PendingSyncChip()
                 }
             }
+        }
+    }
+}
 
-            Spacer(Modifier.height(Dimens.SpaceSmall))
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceMedium)
+// The author block the design draws on its own tinted panel inside the card.
+@Composable
+private fun AuthorStrip(place: Place) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.small,
+        color = MaterialTheme.colorScheme.surfaceVariant
+    ) {
+        Row(
+            modifier = Modifier.padding(Dimens.SpaceSmall),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSmall)
+        ) {
+            Surface(
+                modifier = Modifier.size(32.dp),
+                shape = CircleShape,
+                color = MaterialTheme.colorScheme.surface
             ) {
-                CountLabel(R.drawable.ic_favorite, place.likeCount)
-                CountLabel(R.drawable.ic_comment, place.commentCount)
-                Spacer(Modifier.weight(1f))
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_person),
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(18.dp)
+                    )
+                }
+            }
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = place.authorName,
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.labelLarge,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
-                if (onToggleSave != null) {
-                    IconButton(onClick = onToggleSave) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_bookmark),
-                            contentDescription = stringResource(R.string.action_save_place),
-                            tint = if (place.isSaved) {
-                                MaterialTheme.colorScheme.primary
-                            } else {
-                                MaterialTheme.colorScheme.onSurfaceVariant
-                            }
-                        )
-                    }
-                }
+                Text(
+                    // The backend sends a full timestamp; the date alone is enough here.
+                    text = place.createdAt.take(10),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
+        }
+    }
+}
+
+@Composable
+private fun OverlayBadge(text: String) {
+    Surface(
+        shape = CircleShape,
+        color = MaterialTheme.colorScheme.surface,
+        contentColor = MaterialTheme.colorScheme.primary
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelMedium,
+            modifier = Modifier.padding(
+                horizontal = Dimens.SpaceMedium,
+                vertical = Dimens.SpaceExtraSmall
+            )
+        )
+    }
+}
+
+@Composable
+private fun BookmarkButton(isSaved: Boolean, onClick: () -> Unit) {
+    Surface(
+        modifier = Modifier
+            .size(40.dp)
+            .clickable(onClick = onClick),
+        shape = CircleShape,
+        color = MaterialTheme.colorScheme.surface
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            Icon(
+                painter = painterResource(R.drawable.ic_bookmark),
+                contentDescription = stringResource(R.string.action_save_place),
+                tint = if (isSaved) {
+                    MaterialTheme.colorScheme.primary
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                },
+                modifier = Modifier.size(20.dp)
+            )
         }
     }
 }
@@ -145,6 +228,16 @@ private fun CoverPhoto(url: String?, title: String) {
                 contentDescription = stringResource(R.string.photo_of_place, title),
                 modifier = Modifier.fillMaxSize(),
                 contentScale = ContentScale.Crop
+            )
+            // The design darkens the photo slightly so the white badges stay readable on it.
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(
+                        Brush.verticalGradient(
+                            listOf(Color.Black.copy(alpha = 0.18f), Color.Transparent)
+                        )
+                    )
             )
         }
     }

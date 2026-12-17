@@ -2,6 +2,8 @@ package com.unseen.app.ui.navigation
 
 // Route names used by the NavHost. Kept in one place so no screen types a route string by hand.
 object UnseenDestinations {
+    // The app always opens here; it steps aside once the stored session has been read.
+    const val SPLASH = "splash"
     const val LOGIN = "login"
     const val REGISTER = "register"
 

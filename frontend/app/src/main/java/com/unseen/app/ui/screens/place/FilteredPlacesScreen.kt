@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -19,6 +20,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -36,6 +38,7 @@ import com.unseen.app.ui.components.AppTopBar
 import com.unseen.app.ui.components.EmptyState
 import com.unseen.app.ui.components.ErrorState
 import com.unseen.app.ui.components.LoadingState
+import com.unseen.app.ui.components.ListHeader
 import com.unseen.app.ui.components.PlaceCard
 import com.unseen.app.ui.theme.Dimens
 
@@ -69,6 +72,8 @@ fun FilteredPlacesScreen(
         Province.entries.map { it.apiName }
 
     Scaffold(
+        // The nav graph already pads for the system bars; this one must not pad again.
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         modifier = modifier.fillMaxSize(),
         topBar = {
             AppTopBar(title = stringResource(R.string.filter_title), onBack = onBack)
@@ -76,6 +81,19 @@ fun FilteredPlacesScreen(
         snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { innerPadding ->
         Column(modifier = Modifier.padding(innerPadding)) {
+            ListHeader(
+                title = stringResource(R.string.filter_title),
+                subtitle = stringResource(R.string.filter_subtitle)
+            )
+
+            // The design keeps the whole filter form on one raised card.
+            Surface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(Dimens.ScreenPadding),
+                shape = MaterialTheme.shapes.medium,
+                color = MaterialTheme.colorScheme.surface
+            ) {
             Column(modifier = Modifier.padding(Dimens.ScreenPadding)) {
                 AppDropdownField(
                     label = stringResource(R.string.filter_province_label),
@@ -129,6 +147,7 @@ fun FilteredPlacesScreen(
                         Text(stringResource(R.string.filter_apply))
                     }
                 }
+            }
             }
 
             when {

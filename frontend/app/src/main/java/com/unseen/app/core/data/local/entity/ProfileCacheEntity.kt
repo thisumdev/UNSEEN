@@ -8,8 +8,12 @@ import androidx.room.PrimaryKey
 data class ProfileCacheEntity(
     @PrimaryKey val id: String,
     val displayName: String,
+    val email: String,
     val role: String,
     val themePreference: String,
+    val avatarUrl: String?,
+    val bio: String?,
+    val createdAt: String?,
     val uploadCount: Int,
     val savedCount: Int
 )

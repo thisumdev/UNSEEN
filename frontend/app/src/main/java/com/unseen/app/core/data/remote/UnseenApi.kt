@@ -117,6 +117,10 @@ interface UnseenApi {
     @PATCH("me")
     suspend fun updateProfile(@Body body: ProfileUpdateDto): ProfileResponseDto
 
+    @Multipart
+    @POST("me/avatar")
+    suspend fun setAvatar(@Part file: MultipartBody.Part): ProfileResponseDto
+
     @POST("reports")
     suspend fun createReport(@Body body: ReportRequestDto): ReportResponseDto
 

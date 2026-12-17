@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- The brand green. Only the window background needs it as an XML colour; Compose uses Color.kt. -->
+    <color name="unseen_green">#1C5349</color>
+</resources>

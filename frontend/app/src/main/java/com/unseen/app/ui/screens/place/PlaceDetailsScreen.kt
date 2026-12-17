@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
@@ -31,6 +32,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.unseen.app.R
 import com.unseen.app.core.domain.model.Place
@@ -67,6 +75,8 @@ fun PlaceDetailsScreen(
     }
 
     Scaffold(
+        // The nav graph already pads for the system bars; this one must not pad again.
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         modifier = modifier.fillMaxSize(),
         topBar = {
             AppTopBar(title = stringResource(R.string.details_title), onBack = onBack)
@@ -111,21 +121,15 @@ private fun PlaceDetailsContent(
         CoverArea(place = place, onOpenGallery = onOpenGallery)
 
         Column(modifier = Modifier.padding(Dimens.ScreenPadding)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSmall)) {
-                AppChip(place.province)
-                AppChip(place.category)
-            }
-
-            Spacer(Modifier.height(Dimens.SpaceSmall))
-            Text(text = place.title, style = MaterialTheme.typography.titleLarge)
+            Text(text = place.title, style = MaterialTheme.typography.headlineMedium)
 
             Spacer(Modifier.height(Dimens.SpaceExtraSmall))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
                     painter = painterResource(R.drawable.ic_location),
                     contentDescription = null,
-                    modifier = Modifier.size(Dimens.SpaceMedium),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    modifier = Modifier.size(18.dp),
+                    tint = MaterialTheme.colorScheme.primary
                 )
                 Spacer(Modifier.size(Dimens.SpaceExtraSmall))
                 Text(
@@ -135,17 +139,8 @@ private fun PlaceDetailsContent(
                 )
             }
 
-            Spacer(Modifier.height(Dimens.SpaceSmall))
-            Text(
-                // The API sends an ISO timestamp; the first ten characters are the date.
-                text = stringResource(
-                    R.string.details_shared_by,
-                    place.authorName,
-                    place.createdAt.take(10)
-                ),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            Spacer(Modifier.height(Dimens.SpaceMedium))
+            AuthorCard(place)
 
             Spacer(Modifier.height(Dimens.SpaceMedium))
             ActionRow(
@@ -164,6 +159,46 @@ private fun PlaceDetailsContent(
             Spacer(Modifier.height(Dimens.SpaceSmall))
             Text(text = place.description, style = MaterialTheme.typography.bodyMedium)
             Spacer(Modifier.height(Dimens.SpaceLarge))
+        }
+    }
+}
+
+// The design gives the contributor their own panel under the title.
+@Composable
+private fun AuthorCard(place: Place) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surfaceVariant
+    ) {
+        Row(
+            modifier = Modifier.padding(Dimens.SpaceMedium),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceMedium)
+        ) {
+            Surface(
+                modifier = Modifier.size(44.dp),
+                shape = CircleShape,
+                color = MaterialTheme.colorScheme.surface
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_person),
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(22.dp)
+                    )
+                }
+            }
+            Text(
+                // The API sends an ISO timestamp; the first ten characters are the date.
+                text = stringResource(
+                    R.string.details_shared_by,
+                    place.authorName,
+                    place.createdAt.take(10)
+                ),
+                style = MaterialTheme.typography.bodyMedium
+            )
         }
     }
 }
@@ -225,6 +260,24 @@ private fun ActionRow(
 }
 
 @Composable
+private fun HeroPill(text: String) {
+    Surface(
+        shape = CircleShape,
+        color = MaterialTheme.colorScheme.surface,
+        contentColor = MaterialTheme.colorScheme.primary
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelMedium,
+            modifier = Modifier.padding(
+                horizontal = Dimens.SpaceMedium,
+                vertical = Dimens.SpaceExtraSmall
+            )
+        )
+    }
+}
+
+@Composable
 private fun CoverArea(place: Place, onOpenGallery: (String) -> Unit) {
     val cover = place.photoUrls.firstOrNull()
 
@@ -246,15 +299,41 @@ private fun CoverArea(place: Place, onOpenGallery: (String) -> Unit) {
         return
     }
 
-    AsyncImage(
-        model = cover,
-        contentDescription = stringResource(R.string.photo_of_place, place.title),
+    Box(
         modifier = Modifier
             .fillMaxWidth()
-            .aspectRatio(16f / 10f)
-            .clickable { onOpenGallery(place.id) },
-        contentScale = ContentScale.Crop
-    )
+            .aspectRatio(4f / 3f)
+            .clip(RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp))
+            .clickable { onOpenGallery(place.id) }
+    ) {
+        AsyncImage(
+            model = cover,
+            contentDescription = stringResource(R.string.photo_of_place, place.title),
+            modifier = Modifier.fillMaxSize(),
+            contentScale = ContentScale.Crop
+        )
+        // The scrim keeps the two pills readable whatever the photo looks like.
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.verticalGradient(
+                        listOf(Color.Transparent, Color.Black.copy(alpha = 0.45f))
+                    )
+                )
+        )
+        Row(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .fillMaxWidth()
+                .padding(Dimens.SpaceMedium),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            HeroPill(place.category)
+            Spacer(Modifier.weight(1f))
+            HeroPill(place.province)
+        }
+    }
 
     Row(
         modifier = Modifier

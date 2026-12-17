@@ -28,6 +28,7 @@ import com.unseen.app.ui.components.AppButton
 import com.unseen.app.ui.components.AppLogo
 import com.unseen.app.ui.components.AppTextField
 import com.unseen.app.ui.components.AuthSwitchPrompt
+import com.unseen.app.ui.components.PasswordStrengthMeter
 import com.unseen.app.ui.theme.Dimens
 import com.unseen.app.ui.theme.UnseenTheme
 
@@ -100,6 +101,8 @@ fun RegisterScreen(
             helperText = stringResource(R.string.hint_password_length)
         )
 
+        PasswordStrengthMeter(strength = uiState.passwordStrength)
+
         AppTextField(
             label = stringResource(R.string.field_confirm_password),
             value = uiState.confirmPassword,
@@ -144,7 +147,7 @@ fun RegisterScreen(
         }
 
         AppButton(
-            text = stringResource(R.string.register_action),
+            text = stringResource(R.string.action_continue),
             onClick = onSubmit,
             isLoading = uiState.isLoading
         )

@@ -7,8 +7,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -24,6 +27,7 @@ import com.unseen.app.R
 import com.unseen.app.core.domain.model.Place
 import com.unseen.app.feature.uploads.UploadsUiState
 import com.unseen.app.ui.components.AppTopBar
+import com.unseen.app.ui.components.ListHeader
 import com.unseen.app.ui.components.ConfirmDialog
 import com.unseen.app.ui.components.EmptyState
 import com.unseen.app.ui.components.ErrorState
@@ -56,11 +60,19 @@ fun MyUploadsScreen(
     }
 
     Scaffold(
+        // The nav graph already pads for the system bars; this one must not pad again.
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         modifier = modifier.fillMaxSize(),
         topBar = { AppTopBar(title = stringResource(R.string.uploads_title), onBack = onBack) },
         snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { innerPadding ->
         Column(modifier = Modifier.padding(innerPadding)) {
+            ListHeader(
+                title = stringResource(R.string.uploads_title),
+                subtitle = stringResource(R.string.uploads_subtitle),
+                countLabel = stringResource(R.string.uploads_count, uiState.places.size)
+            )
+
             when {
                 uiState.places.isEmpty() && uiState.isLoading -> LoadingState()
 
@@ -74,20 +86,33 @@ fun MyUploadsScreen(
                     verticalArrangement = Arrangement.spacedBy(Dimens.SpaceMedium)
                 ) {
                     items(uiState.places, key = { it.id }) { place ->
-                        Column {
+                        Column(verticalArrangement = Arrangement.spacedBy(Dimens.SpaceSmall)) {
                             PlaceCard(place = place, onClick = { onOpenPlace(place.id) })
+                            // The design puts the two actions side by side under the card.
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSmall)
                             ) {
-                                TextButton(onClick = { onEditPlace(place.id) }) {
+                                Button(
+                                    onClick = { onEditPlace(place.id) },
+                                    modifier = Modifier.weight(1f),
+                                    shape = MaterialTheme.shapes.small,
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                                        contentColor = MaterialTheme.colorScheme.primary
+                                    )
+                                ) {
                                     Text(stringResource(R.string.action_edit))
                                 }
-                                TextButton(onClick = { onDeleteClicked(place) }) {
-                                    Text(
-                                        text = stringResource(R.string.action_delete),
-                                        color = MaterialTheme.colorScheme.error
+                                Button(
+                                    onClick = { onDeleteClicked(place) },
+                                    shape = MaterialTheme.shapes.small,
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = MaterialTheme.colorScheme.errorContainer,
+                                        contentColor = MaterialTheme.colorScheme.error
                                     )
+                                ) {
+                                    Text(stringResource(R.string.action_delete))
                                 }
                             }
                         }

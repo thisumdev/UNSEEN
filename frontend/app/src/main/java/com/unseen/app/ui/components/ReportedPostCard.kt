@@ -44,12 +44,14 @@ fun ReportedPostCard(
             .clickable(onClick = onReview),
         shape = MaterialTheme.shapes.medium
     ) {
-        ReportedCoverPhoto(post.coverPhoto, post.title)
+        Box {
+            ReportedCoverPhoto(post.coverPhoto, post.title)
+            Box(modifier = Modifier.align(Alignment.TopEnd).padding(Dimens.SpaceSmall)) {
+                ReportCountChip(post.reportCount)
+            }
+        }
 
         Column(modifier = Modifier.padding(Dimens.SpaceMedium)) {
-            ReportCountChip(post.reportCount)
-            Spacer(Modifier.height(Dimens.SpaceSmall))
-
             Text(
                 text = post.title,
                 style = MaterialTheme.typography.titleMedium,

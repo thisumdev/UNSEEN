@@ -14,4 +14,9 @@ interface ProfileRepository {
     suspend fun refreshProfile(): Result<Unit>
 
     suspend fun saveTheme(theme: String): Result<Unit>
+
+    suspend fun saveDisplayName(displayName: String): Result<Unit>
+
+    // The picked image as a content:// string, the same way place photos are passed.
+    suspend fun saveAvatar(photoUri: String): Result<Unit>
 }

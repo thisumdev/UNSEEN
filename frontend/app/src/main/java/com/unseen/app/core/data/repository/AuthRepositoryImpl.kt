@@ -27,11 +27,12 @@ class AuthRepositoryImpl @Inject constructor(
     override suspend fun register(
         email: String,
         password: String,
-        displayName: String
+        displayName: String,
+        bio: String?
     ): Result<UserSession> {
         println("[auth] registering $email")
         return try {
-            val response = api.register(RegisterRequestDto(email, password, displayName))
+            val response = api.register(RegisterRequestDto(email, password, displayName, bio))
             Result.success(storeSession(response))
         } catch (error: Exception) {
             println("[auth] register failed: ${error.javaClass.simpleName}")

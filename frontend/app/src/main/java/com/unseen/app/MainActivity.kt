@@ -7,8 +7,8 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -38,15 +38,15 @@ class MainActivity : ComponentActivity() {
             ) {
                 val startDestination by viewModel.startDestination.collectAsStateWithLifecycle()
 
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    // Null while the stored session is still being read; drawing nothing avoids
-                    // showing Login for a frame to someone who is already signed in.
-                    if (startDestination != null) {
-                        UnseenNavGraph(
-                            startDestination = startDestination!!,
-                            modifier = Modifier.padding(innerPadding)
-                        )
-                    }
+                // A plain Surface, not a Scaffold: the nav graph below already pads for the
+                // status and navigation bars, and a second Scaffold here padded them twice.
+                Surface(
+                    modifier = Modifier.fillMaxSize(),
+                    color = MaterialTheme.colorScheme.background
+                ) {
+                    // Null while the stored session is still being read; the splash screen covers
+                    // that wait, so nothing of the real app is shown before the session is known.
+                    UnseenNavGraph(startDestination = startDestination)
                 }
             }
         }
