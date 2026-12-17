@@ -158,7 +158,9 @@ private fun NavGraphBuilder.memberGraph(navController: NavHostController) {
                 onOpenPlace = { placeId ->
                     navController.navigate(UnseenDestinations.placeDetails(placeId))
                 },
-                onOpenFilter = { navController.navigate(UnseenDestinations.FILTER) }
+                onOpenFilter = { navController.navigate(UnseenDestinations.FILTER) },
+                // The button opens the Create tab itself, so the tab bar follows along.
+                onOpenCreate = { navController.openTab(UnseenDestinations.PLACE_CREATE) }
             )
         }
 
@@ -197,8 +199,10 @@ private fun NavGraphBuilder.memberGraph(navController: NavHostController) {
         }
 
         composable(UnseenDestinations.PLACE_CREATE) {
+            // Create is one of the four tabs, so it gets no back arrow - only Edit, which is
+            // opened on top of My Uploads, has somewhere to go back to.
             CreateEditRoute(
-                onBack = { navController.popBackStack() },
+                onBack = null,
                 onSaved = { placeId -> navController.openSavedPlace(placeId) }
             )
         }

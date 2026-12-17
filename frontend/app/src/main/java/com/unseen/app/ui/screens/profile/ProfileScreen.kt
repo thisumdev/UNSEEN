@@ -70,7 +70,11 @@ fun ProfileScreen(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         modifier = modifier.fillMaxSize(),
         topBar = {
-            AppTopBar(title = stringResource(R.string.profile_title)) {
+            AppTopBar(
+                title = stringResource(R.string.profile_title),
+                titleStyle = MaterialTheme.typography.titleLarge,
+                titleColor = MaterialTheme.colorScheme.primary
+            ) {
                 IconButton(onClick = onOpenSettings) {
                     Icon(
                         painter = painterResource(R.drawable.ic_settings),

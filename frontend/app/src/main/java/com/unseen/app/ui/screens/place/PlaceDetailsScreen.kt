@@ -1,5 +1,6 @@
 package com.unseen.app.ui.screens.place
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -121,7 +122,21 @@ private fun PlaceDetailsContent(
         CoverArea(place = place, onOpenGallery = onOpenGallery)
 
         Column(modifier = Modifier.padding(Dimens.ScreenPadding)) {
-            Text(text = place.title, style = MaterialTheme.typography.headlineMedium)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = place.title,
+                    style = MaterialTheme.typography.headlineMedium,
+                    modifier = Modifier.weight(1f)
+                )
+                // Reporting moved up here when the three action tiles took the row below.
+                IconButton(onClick = { onOpenReport(place.id) }) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_flag),
+                        contentDescription = stringResource(R.string.action_report),
+                        tint = MaterialTheme.colorScheme.error
+                    )
+                }
+            }
 
             Spacer(Modifier.height(Dimens.SpaceExtraSmall))
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -146,7 +161,6 @@ private fun PlaceDetailsContent(
             ActionRow(
                 place = place,
                 onOpenComments = onOpenComments,
-                onOpenReport = onOpenReport,
                 onToggleLike = onToggleLike,
                 onToggleSave = onToggleSave
             )
@@ -190,15 +204,18 @@ private fun AuthorCard(place: Place) {
                     )
                 }
             }
-            Text(
-                // The API sends an ISO timestamp; the first ten characters are the date.
-                text = stringResource(
-                    R.string.details_shared_by,
-                    place.authorName,
-                    place.createdAt.take(10)
-                ),
-                style = MaterialTheme.typography.bodyMedium
-            )
+            Column {
+                Text(
+                    text = stringResource(R.string.details_documented_by, place.authorName),
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                Text(
+                    // The API sends an ISO timestamp; the first ten characters are the date.
+                    text = stringResource(R.string.details_added_on, place.createdAt.take(10)),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
         }
     }
 }
@@ -208,63 +225,95 @@ private fun AuthorCard(place: Place) {
 private fun ActionRow(
     place: Place,
     onOpenComments: (String) -> Unit,
-    onOpenReport: (String) -> Unit,
     onToggleLike: () -> Unit,
     onToggleSave: () -> Unit
 ) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        IconButton(onClick = onToggleLike) {
-            Icon(
-                painter = painterResource(R.drawable.ic_favorite),
-                contentDescription = stringResource(R.string.action_like),
-                // The filled colour is what tells the member they have already liked it.
-                tint = if (place.isLiked) {
-                    MaterialTheme.colorScheme.primary
-                } else {
-                    MaterialTheme.colorScheme.onSurfaceVariant
-                }
-            )
-        }
-        Text(text = place.likeCount.toString(), style = MaterialTheme.typography.labelMedium)
+    // The design lays the three actions out as equal bordered tiles, each with its count
+    // above a caption, rather than as a row of bare icon buttons.
+    Row(horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSmall)) {
+        ActionTile(
+            modifier = Modifier.weight(1f),
+            iconRes = R.drawable.ic_favorite,
+            value = place.likeCount.toString(),
+            caption = stringResource(R.string.details_likes_caption),
+            active = place.isLiked,
+            onClick = onToggleLike
+        )
+        ActionTile(
+            modifier = Modifier.weight(1f),
+            iconRes = R.drawable.ic_comment,
+            value = place.commentCount.toString(),
+            caption = stringResource(R.string.details_comments_caption),
+            active = false,
+            onClick = { onOpenComments(place.id) }
+        )
+        ActionTile(
+            modifier = Modifier.weight(1f),
+            iconRes = R.drawable.ic_bookmark,
+            value = stringResource(R.string.details_save),
+            caption = stringResource(R.string.details_place),
+            active = place.isSaved,
+            onClick = onToggleSave
+        )
+    }
+}
 
-        IconButton(onClick = { onOpenComments(place.id) }) {
-            Icon(
-                painter = painterResource(R.drawable.ic_comment),
-                contentDescription = stringResource(R.string.action_comments),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-        Text(text = place.commentCount.toString(), style = MaterialTheme.typography.labelMedium)
-
-        Spacer(Modifier.weight(1f))
-
-        IconButton(onClick = onToggleSave) {
-            Icon(
-                painter = painterResource(R.drawable.ic_bookmark),
-                contentDescription = stringResource(R.string.action_save_place),
-                tint = if (place.isSaved) {
-                    MaterialTheme.colorScheme.primary
-                } else {
-                    MaterialTheme.colorScheme.onSurfaceVariant
-                }
-            )
-        }
-        IconButton(onClick = { onOpenReport(place.id) }) {
-            Icon(
-                painter = painterResource(R.drawable.ic_flag),
-                contentDescription = stringResource(R.string.action_report),
-                tint = MaterialTheme.colorScheme.error
+@Composable
+private fun ActionTile(
+    iconRes: Int,
+    value: String,
+    caption: String,
+    active: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    // Active means already liked or already saved, which the design shows by colouring it.
+    val tint = if (active) {
+        MaterialTheme.colorScheme.primary
+    } else {
+        MaterialTheme.colorScheme.onSurfaceVariant
+    }
+    Surface(
+        modifier = modifier.clickable(onClick = onClick),
+        shape = MaterialTheme.shapes.small,
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+    ) {
+        Column(
+            modifier = Modifier.padding(Dimens.SpaceMedium),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceExtraSmall)
+            ) {
+                Icon(
+                    painter = painterResource(iconRes),
+                    contentDescription = null,
+                    tint = tint,
+                    modifier = Modifier.size(20.dp)
+                )
+                Text(text = value, style = MaterialTheme.typography.titleMedium)
+            }
+            Text(
+                text = caption,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }
 }
 
 @Composable
-private fun HeroPill(text: String) {
+private fun HeroPill(
+    text: String,
+    container: Color = MaterialTheme.colorScheme.surface,
+    content: Color = MaterialTheme.colorScheme.primary
+) {
     Surface(
         shape = CircleShape,
-        color = MaterialTheme.colorScheme.surface,
-        contentColor = MaterialTheme.colorScheme.primary
+        color = container,
+        contentColor = content
     ) {
         Text(
             text = text,
@@ -302,8 +351,8 @@ private fun CoverArea(place: Place, onOpenGallery: (String) -> Unit) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .aspectRatio(4f / 3f)
-            .clip(RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp))
+            // Square-bottomed and the same ratio as the feed card, the way the design draws it.
+            .aspectRatio(16f / 10f)
             .clickable { onOpenGallery(place.id) }
     ) {
         AsyncImage(
@@ -331,7 +380,12 @@ private fun CoverArea(place: Place, onOpenGallery: (String) -> Unit) {
         ) {
             HeroPill(place.category)
             Spacer(Modifier.weight(1f))
-            HeroPill(place.province)
+            // The design sets the province apart in the gold accent.
+            HeroPill(
+                text = place.province,
+                container = MaterialTheme.colorScheme.tertiary,
+                content = MaterialTheme.colorScheme.onTertiary
+            )
         }
     }
 

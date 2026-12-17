@@ -57,7 +57,14 @@ fun ReportPostScreen(
         // The nav graph already pads for the system bars; this one must not pad again.
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         modifier = modifier.fillMaxSize(),
-        topBar = { AppTopBar(title = stringResource(R.string.report_title), onBack = onBack) }
+        topBar = {
+            // The design keeps the large title on Report Post even though it has a back arrow.
+            AppTopBar(
+                title = stringResource(R.string.report_title),
+                onBack = onBack,
+                titleStyle = MaterialTheme.typography.titleLarge
+            )
+        }
     ) { innerPadding ->
         Column(
             modifier = Modifier

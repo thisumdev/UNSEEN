@@ -15,6 +15,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
@@ -83,7 +84,9 @@ fun FilteredPlacesScreen(
         Column(modifier = Modifier.padding(innerPadding)) {
             ListHeader(
                 title = stringResource(R.string.filter_title),
-                subtitle = stringResource(R.string.filter_subtitle)
+                subtitle = stringResource(R.string.filter_subtitle),
+                eyebrow = stringResource(R.string.filter_eyebrow),
+                titleColor = MaterialTheme.colorScheme.primary
             )
 
             // The design keeps the whole filter form on one raised card.
@@ -128,12 +131,17 @@ fun FilteredPlacesScreen(
 
                 Spacer(Modifier.height(Dimens.SpaceMedium))
                 Row(horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSmall)) {
-                    OutlinedButton(
+                    // The design draws Clear as a filled neutral block, not an outline.
+                    Button(
                         onClick = onClear,
                         modifier = Modifier
                             .weight(1f)
                             .height(Dimens.TouchTarget),
-                        shape = MaterialTheme.shapes.medium
+                        shape = MaterialTheme.shapes.medium,
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                            contentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     ) {
                         Text(stringResource(R.string.filter_clear))
                     }
@@ -161,8 +169,8 @@ fun FilteredPlacesScreen(
                 else -> {
                     Text(
                         text = stringResource(R.string.filter_result_count, uiState.places.size),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        // The design sets the result count as a heading, not a caption.
+                        style = MaterialTheme.typography.titleLarge,
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = Dimens.ScreenPadding)

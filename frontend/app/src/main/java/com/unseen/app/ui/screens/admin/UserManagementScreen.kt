@@ -1,6 +1,9 @@
 package com.unseen.app.ui.screens.admin
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -144,56 +147,65 @@ private fun InitialsAvatar(displayName: String) {
 
 @Composable
 private fun UserRow(user: AdminUser, onDeleteClicked: () -> Unit) {
+    // The design keeps the whole member on one line: avatar, details, then the bin.
     Card(modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium) {
-        Column(modifier = Modifier.padding(Dimens.SpaceMedium)) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceMedium)
-            ) {
-                InitialsAvatar(user.displayName)
-                Text(
-                    text = user.displayName,
-                    style = MaterialTheme.typography.titleMedium,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f)
-                )
-                if (user.role == UserRole.ADMIN) {
-                    AppChip(stringResource(R.string.admin_badge))
-                }
-            }
-            Spacer(Modifier.height(Dimens.SpaceExtraSmall))
-            Text(
-                text = user.email,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            Text(
-                text = stringResource(
-                    R.string.admin_user_counts,
-                    user.createdAt.take(10),
-                    user.postCount
-                ),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+        Row(
+            modifier = Modifier.padding(Dimens.SpaceMedium),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceMedium)
+        ) {
+            InitialsAvatar(user.displayName)
 
-            if (user.reportCount > 0) {
-                Spacer(Modifier.height(Dimens.SpaceExtraSmall))
-                AppChip(stringResource(R.string.admin_user_reported, user.reportCount))
+            Column(modifier = Modifier.weight(1f)) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSmall)
+                ) {
+                    Text(
+                        text = user.displayName,
+                        style = MaterialTheme.typography.titleMedium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false)
+                    )
+                    if (user.role == UserRole.ADMIN) {
+                        AppChip(stringResource(R.string.admin_badge))
+                    }
+                    if (user.reportCount > 0) {
+                        // Flagged members read as a warning in the design, not as a plain chip.
+                        AppChip(
+                            text = stringResource(R.string.admin_user_reported, user.reportCount),
+                            container = MaterialTheme.colorScheme.errorContainer,
+                            content = MaterialTheme.colorScheme.error
+                        )
+                    }
+                }
+                Text(
+                    text = user.email,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = stringResource(
+                        R.string.admin_user_counts,
+                        user.createdAt.take(10),
+                        user.postCount
+                    ),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
 
             // The backend refuses to delete an admin, so that row is not offered the action.
             if (user.role != UserRole.ADMIN) {
-                Row(horizontalArrangement = Arrangement.End, modifier = Modifier.fillMaxWidth()) {
-                    TextButton(onClick = onDeleteClicked) {
-                        Text(
-                            text = stringResource(R.string.admin_delete_user),
-                            color = MaterialTheme.colorScheme.error
-                        )
-                    }
+                IconButton(onClick = onDeleteClicked) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_delete),
+                        contentDescription = stringResource(R.string.admin_delete_user),
+                        tint = MaterialTheme.colorScheme.error
+                    )
                 }
             }
         }

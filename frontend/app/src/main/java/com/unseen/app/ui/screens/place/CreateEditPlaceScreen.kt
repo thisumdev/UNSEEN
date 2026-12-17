@@ -51,7 +51,7 @@ import com.unseen.app.ui.theme.Dimens
 @Composable
 fun CreateEditPlaceScreen(
     uiState: CreateEditUiState,
-    onBack: () -> Unit,
+    onBack: (() -> Unit)?,
     onTitleChange: (String) -> Unit,
     onProvinceSelected: (Province) -> Unit,
     onCategorySelected: (PlaceCategory) -> Unit,
@@ -76,7 +76,15 @@ fun CreateEditPlaceScreen(
         // The nav graph already pads for the system bars; this one must not pad again.
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         modifier = modifier.fillMaxSize(),
-        topBar = { AppTopBar(title = screenTitle, onBack = onBack) }
+        topBar = {
+            AppTopBar(
+                title = screenTitle,
+                onBack = onBack,
+                // As a tab it carries the large green title; as Edit it keeps the small one.
+                titleStyle = if (onBack == null) MaterialTheme.typography.titleLarge else null,
+                titleColor = if (onBack == null) MaterialTheme.colorScheme.primary else null
+            )
+        }
     ) { innerPadding ->
         if (uiState.isLoading) {
             LoadingState(modifier = Modifier.padding(innerPadding))
