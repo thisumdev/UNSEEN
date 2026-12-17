@@ -45,6 +45,12 @@ fun ReportedPostsScreen(
         }
     ) { innerPadding ->
         Column(modifier = Modifier.padding(innerPadding)) {
+            // The section heading sits right under the top strip whatever the list is doing,
+            // so loading, empty and error all keep the same page title.
+            ListHeader(
+                title = stringResource(R.string.admin_reports_count, uiState.posts.size),
+                subtitle = stringResource(R.string.admin_reports_subtitle)
+            )
             when {
                 uiState.isLoading && uiState.posts.isEmpty() -> LoadingState()
 
@@ -54,13 +60,6 @@ fun ReportedPostsScreen(
                 uiState.posts.isEmpty() -> EmptyState(stringResource(R.string.admin_reports_empty))
 
                 else -> {
-                    ListHeader(
-                        title = stringResource(
-                            R.string.admin_reports_count,
-                            uiState.posts.size
-                        ),
-                        subtitle = stringResource(R.string.admin_reports_subtitle)
-                    )
                     LazyColumn(
                         contentPadding = PaddingValues(Dimens.ScreenPadding),
                         verticalArrangement = Arrangement.spacedBy(Dimens.SpaceMedium)

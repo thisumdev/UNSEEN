@@ -52,6 +52,7 @@
     <string name="error_password_empty">Please enter your password</string>
     <string name="error_name_length">Your name needs between 2 and 60 characters</string>
     <string name="error_password_length">Your password needs between 8 and 72 characters</string>
+    <string name="error_password_rules">Use at least 8 characters with one capital letter, one small letter and one symbol</string>
     <string name="error_password_mismatch">The two passwords do not match</string>
     <string name="error_terms_required">Please accept the guidelines to continue</string>
 
@@ -191,6 +192,11 @@
     <string name="profile_my_uploads_caption">Manage the places you published</string>
     <string name="profile_settings_caption">Theme, account and app details</string>
     <string name="profile_photo_description">%1$s\'s profile photo</string>
+    <string name="profile_edit">Edit profile</string>
+    <string name="profile_edit_title">Edit your profile</string>
+    <string name="profile_change_photo">Change your profile photo</string>
+    <string name="profile_bio_label">Description</string>
+    <string name="profile_bio_count">%1$d/200</string>
     <string name="role_user">Explorer</string>
     <string name="role_admin">Administrator</string>
 

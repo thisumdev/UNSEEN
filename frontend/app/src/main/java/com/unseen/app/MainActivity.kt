@@ -6,13 +6,16 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.unseen.app.ui.navigation.UnseenNavGraph
+import com.unseen.app.ui.screens.network.NoNetworkScreen
 import com.unseen.app.ui.theme.UnseenTheme
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -37,6 +40,7 @@ class MainActivity : ComponentActivity() {
                 }
             ) {
                 val startDestination by viewModel.startDestination.collectAsStateWithLifecycle()
+                val isOnline by viewModel.isOnline.collectAsStateWithLifecycle()
 
                 // A plain Surface, not a Scaffold: the nav graph below already pads for the
                 // status and navigation bars, and a second Scaffold here padded them twice.
@@ -46,7 +50,22 @@ class MainActivity : ComponentActivity() {
                 ) {
                     // Null while the stored session is still being read; the splash screen covers
                     // that wait, so nothing of the real app is shown before the session is known.
-                    UnseenNavGraph(startDestination = startDestination)
+                    Box(modifier = Modifier.fillMaxSize()) {
+                        UnseenNavGraph(startDestination = startDestination)
+
+                        // Drawn over the app, not in place of it, so the screen underneath
+                        // keeps its state and comes back as soon as the connection returns.
+                        if (!isOnline) {
+                            Surface(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .safeDrawingPadding(),
+                                color = MaterialTheme.colorScheme.background
+                            ) {
+                                NoNetworkScreen(onTryAgain = viewModel::recheckConnection)
+                            }
+                        }
+                    }
                 }
             }
         }

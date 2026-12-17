@@ -1,6 +1,7 @@
 package com.unseen.app.ui.screens.profile
 
 import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -19,12 +20,15 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -53,6 +57,12 @@ fun ProfileScreen(
     onOpenMyUploads: () -> Unit,
     onOpenSettings: () -> Unit,
     onRetry: () -> Unit,
+    onEditClicked: () -> Unit,
+    onEditedNameChange: (String) -> Unit,
+    onEditedBioChange: (String) -> Unit,
+    onSaveProfile: () -> Unit,
+    onCancelEdit: () -> Unit,
+    onChangePhoto: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Scaffold(
@@ -75,8 +85,11 @@ fun ProfileScreen(
             when {
                 profile != null -> ProfileContent(
                     profile = profile,
+                    errorMessage = uiState.errorMessage,
                     onOpenMyUploads = onOpenMyUploads,
-                    onOpenSettings = onOpenSettings
+                    onOpenSettings = onOpenSettings,
+                    onEditClicked = onEditClicked,
+                    onChangePhoto = onChangePhoto
                 )
 
                 uiState.isLoading -> LoadingState()
@@ -88,20 +101,112 @@ fun ProfileScreen(
             }
         }
     }
+
+    if (uiState.editedName != null) {
+        EditProfileDialog(
+            name = uiState.editedName,
+            bio = uiState.editedBio,
+            errorMessage = uiState.editError,
+            isSaving = uiState.isSaving,
+            onNameChange = onEditedNameChange,
+            onBioChange = onEditedBioChange,
+            onConfirm = onSaveProfile,
+            onDismiss = onCancelEdit
+        )
+    }
+}
+
+// The name and description are edited together, so one save call covers both.
+@Composable
+private fun EditProfileDialog(
+    name: String,
+    bio: String,
+    @StringRes errorMessage: Int?,
+    isSaving: Boolean,
+    onNameChange: (String) -> Unit,
+    onBioChange: (String) -> Unit,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.profile_edit_title)) },
+        text = {
+            Column {
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = onNameChange,
+                    label = { Text(stringResource(R.string.field_full_name)) },
+                    singleLine = true,
+                    shape = MaterialTheme.shapes.small
+                )
+                Spacer(Modifier.height(Dimens.SpaceSmall))
+                OutlinedTextField(
+                    value = bio,
+                    onValueChange = onBioChange,
+                    label = { Text(stringResource(R.string.profile_bio_label)) },
+                    minLines = 3,
+                    maxLines = 5,
+                    shape = MaterialTheme.shapes.small
+                )
+                Text(
+                    text = stringResource(R.string.profile_bio_count, bio.length),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = Dimens.SpaceExtraSmall),
+                    textAlign = TextAlign.End
+                )
+                if (errorMessage != null) {
+                    Text(
+                        text = stringResource(errorMessage),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onConfirm, enabled = !isSaving) {
+                Text(stringResource(R.string.action_save))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
+        }
+    )
 }
 
 @Composable
 private fun ProfileContent(
     profile: UserProfile,
+    errorMessage: String?,
     onOpenMyUploads: () -> Unit,
-    onOpenSettings: () -> Unit
+    onOpenSettings: () -> Unit,
+    onEditClicked: () -> Unit,
+    onChangePhoto: () -> Unit
 ) {
     Column(
         modifier = Modifier
             .verticalScroll(rememberScrollState())
             .padding(Dimens.ScreenPadding)
     ) {
-        HeroCard(profile)
+        HeroCard(
+            profile = profile,
+            onEditClicked = onEditClicked,
+            onChangePhoto = onChangePhoto
+        )
+
+        // A failed save or refresh is shown here, under the card it belongs to.
+        if (errorMessage != null) {
+            Spacer(Modifier.height(Dimens.SpaceSmall))
+            Text(
+                text = errorMessage,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error
+            )
+        }
 
         Spacer(Modifier.height(Dimens.SpaceMedium))
         Row(horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceMedium)) {
@@ -149,7 +254,11 @@ private fun ProfileContent(
 
 // The card at the top of the design: photo, name, email, a role pill and the description.
 @Composable
-private fun HeroCard(profile: UserProfile) {
+private fun HeroCard(
+    profile: UserProfile,
+    onEditClicked: () -> Unit,
+    onChangePhoto: () -> Unit
+) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.medium,
@@ -161,7 +270,18 @@ private fun HeroCard(profile: UserProfile) {
                 .padding(Dimens.SpaceMedium),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Avatar(profile)
+            Row(modifier = Modifier.fillMaxWidth()) {
+                Spacer(Modifier.weight(1f))
+                IconButton(onClick = onEditClicked) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_edit),
+                        contentDescription = stringResource(R.string.profile_edit),
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                }
+            }
+
+            Avatar(profile = profile, onChangePhoto = onChangePhoto)
 
             Spacer(Modifier.height(Dimens.SpaceMedium))
             Text(text = profile.displayName, style = MaterialTheme.typography.titleLarge)
@@ -187,34 +307,56 @@ private fun HeroCard(profile: UserProfile) {
 }
 
 @Composable
-private fun Avatar(profile: UserProfile) {
-    Surface(
-        modifier = Modifier
-            .size(96.dp)
-            .clip(CircleShape)
-            .border(3.dp, MaterialTheme.colorScheme.primary, CircleShape),
-        shape = CircleShape,
-        color = MaterialTheme.colorScheme.surfaceVariant
-    ) {
-        if (profile.avatarUrl == null) {
-            Box(contentAlignment = Alignment.Center) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_person),
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(44.dp)
+private fun Avatar(profile: UserProfile, onChangePhoto: () -> Unit) {
+    Box(contentAlignment = Alignment.BottomEnd) {
+        Surface(
+            modifier = Modifier
+                .size(96.dp)
+                .clip(CircleShape)
+                .border(3.dp, MaterialTheme.colorScheme.primary, CircleShape)
+                .clickable(onClick = onChangePhoto),
+            shape = CircleShape,
+            color = MaterialTheme.colorScheme.surfaceVariant
+        ) {
+            if (profile.avatarUrl == null) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_person),
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(44.dp)
+                    )
+                }
+            } else {
+                AsyncImage(
+                    model = profile.avatarUrl,
+                    contentDescription = stringResource(
+                        R.string.profile_photo_description,
+                        profile.displayName
+                    ),
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize()
                 )
             }
-        } else {
-            AsyncImage(
-                model = profile.avatarUrl,
-                contentDescription = stringResource(
-                    R.string.profile_photo_description,
-                    profile.displayName
-                ),
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize()
-            )
+        }
+
+        // The badge sits on the photo itself, so tapping either one opens the picker.
+        Surface(
+            modifier = Modifier
+                .size(32.dp)
+                .clip(CircleShape)
+                .clickable(onClick = onChangePhoto),
+            shape = CircleShape,
+            color = MaterialTheme.colorScheme.primary
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_camera),
+                    contentDescription = stringResource(R.string.profile_change_photo),
+                    tint = MaterialTheme.colorScheme.onPrimary,
+                    modifier = Modifier.size(18.dp)
+                )
+            }
         }
     }
 }

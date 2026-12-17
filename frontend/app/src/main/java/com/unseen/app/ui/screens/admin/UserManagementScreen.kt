@@ -79,6 +79,12 @@ fun UserManagementScreen(
         }
     ) { innerPadding ->
         Column(modifier = Modifier.padding(innerPadding)) {
+            // The section heading sits right under the top strip whatever the list is doing,
+            // so loading, empty and error all keep the same page title.
+            ListHeader(
+                title = stringResource(R.string.admin_users_count, uiState.users.size),
+                subtitle = stringResource(R.string.admin_users_subtitle)
+            )
             when {
                 uiState.isLoading && uiState.users.isEmpty() -> LoadingState()
 
@@ -88,10 +94,6 @@ fun UserManagementScreen(
                 uiState.users.isEmpty() -> EmptyState(stringResource(R.string.admin_users_empty))
 
                 else -> {
-                    ListHeader(
-                        title = stringResource(R.string.admin_users_count, uiState.users.size),
-                        subtitle = stringResource(R.string.admin_users_subtitle)
-                    )
                     LazyColumn(
                         contentPadding = PaddingValues(Dimens.ScreenPadding),
                         verticalArrangement = Arrangement.spacedBy(Dimens.SpaceMedium)

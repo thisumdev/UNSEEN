@@ -14,6 +14,8 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 private const val MAX_BIO = 200
+private const val MIN_PASSWORD = 8
+private const val MAX_PASSWORD = 72
 
 @HiltViewModel
 class RegisterViewModel @Inject constructor(
@@ -76,7 +78,12 @@ class RegisterViewModel @Inject constructor(
         // The same limits the backend enforces, checked here so a bad form never leaves the phone.
         val nameError = if (name.length !in 2..60) R.string.error_name_length else null
         val emailError = if (state.email.isBlank()) R.string.error_email_empty else null
-        val passwordError = if (state.password.length !in 8..72) R.string.error_password_length else null
+        // All four rules must hold, so a long password with no capital or no symbol is refused.
+        val passwordError = when {
+            state.password.length > MAX_PASSWORD -> R.string.error_password_length
+            passwordRulesMet(state.password) < 4 -> R.string.error_password_rules
+            else -> null
+        }
         val confirmError = if (state.password != state.confirmPassword) R.string.error_password_mismatch else null
         val termsError = if (!state.acceptedTerms) R.string.error_terms_required else null
 
@@ -137,21 +144,24 @@ class RegisterViewModel @Inject constructor(
         }
     }
 
-    // Length does most of the work; mixing letters, digits and symbols lifts it the rest of the way.
+    // The meter follows the same four rules the form enforces: 8 characters, an upper case
+    // letter, a lower case letter and a symbol. All four met is strong, most of them medium.
     private fun strengthOf(password: String): PasswordStrength {
         if (password.isEmpty()) return PasswordStrength.NONE
 
-        val kinds = listOf(
-            password.any { it.isLowerCase() },
-            password.any { it.isUpperCase() },
-            password.any { it.isDigit() },
-            password.any { !it.isLetterOrDigit() }
-        ).count { it }
+        val met = passwordRulesMet(password)
 
         return when {
-            password.length >= 12 && kinds >= 3 -> PasswordStrength.STRONG
-            password.length >= 8 && kinds >= 2 -> PasswordStrength.MEDIUM
+            met == 4 -> PasswordStrength.STRONG
+            met >= 3 -> PasswordStrength.MEDIUM
             else -> PasswordStrength.WEAK
         }
     }
+
+    private fun passwordRulesMet(password: String) = listOf(
+        password.length >= MIN_PASSWORD,
+        password.any { it.isUpperCase() },
+        password.any { it.isLowerCase() },
+        password.any { !it.isLetterOrDigit() }
+    ).count { it }
 }

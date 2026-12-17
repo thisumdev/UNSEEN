@@ -47,7 +47,6 @@ import com.unseen.app.ui.components.ConfirmDialog
 import com.unseen.app.ui.components.MemberBottomBar
 import com.unseen.app.ui.components.isAdminTab
 import com.unseen.app.ui.components.isMemberTab
-import com.unseen.app.ui.screens.network.NoNetworkScreen
 import com.unseen.app.ui.screens.splash.SplashScreen
 import kotlinx.coroutines.delay
 
@@ -132,11 +131,6 @@ fun UnseenNavGraph(
             memberGraph(navController)
 
             adminGraph(navController, onLogout = adminViewModel::onLogoutClicked)
-
-            // Screen 14, reached from any screen that has no internet and nothing cached.
-            composable(UnseenDestinations.NO_NETWORK) {
-                NoNetworkScreen(onTryAgain = { navController.popBackStack() })
-            }
         }
     }
 
@@ -164,8 +158,7 @@ private fun NavGraphBuilder.memberGraph(navController: NavHostController) {
                 onOpenPlace = { placeId ->
                     navController.navigate(UnseenDestinations.placeDetails(placeId))
                 },
-                onOpenFilter = { navController.navigate(UnseenDestinations.FILTER) },
-                onNoNetwork = { navController.navigate(UnseenDestinations.NO_NETWORK) }
+                onOpenFilter = { navController.navigate(UnseenDestinations.FILTER) }
             )
         }
 
@@ -289,8 +282,7 @@ private fun NavGraphBuilder.adminGraph(
                 onOpenReview = { placeId ->
                     navController.navigate(UnseenDestinations.adminReportReview(placeId))
                 },
-                onLogout = onLogout,
-                onNoNetwork = { navController.navigate(UnseenDestinations.NO_NETWORK) }
+                onLogout = onLogout
             )
         }
 

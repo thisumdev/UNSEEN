@@ -1,7 +1,6 @@
 package com.unseen.app.feature.feed
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -12,18 +11,9 @@ import com.unseen.app.ui.screens.place.FeedScreen
 fun FeedRoute(
     onOpenPlace: (String) -> Unit,
     onOpenFilter: () -> Unit,
-    onNoNetwork: () -> Unit,
     viewModel: FeedViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-
-    // Offline with an empty cache: screen 14, where Try Again comes back here and refreshes.
-    LaunchedEffect(uiState.showNoNetwork) {
-        if (uiState.showNoNetwork) {
-            viewModel.onNoNetworkShown()
-            onNoNetwork()
-        }
-    }
 
     FeedScreen(
         uiState = uiState,

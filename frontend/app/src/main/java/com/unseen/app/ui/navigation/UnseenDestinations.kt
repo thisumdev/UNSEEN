@@ -26,9 +26,6 @@ object UnseenDestinations {
     const val MY_UPLOADS = "uploads"
     const val SETTINGS = "settings"
 
-    // Shown when there is no internet and nothing cached to fall back on.
-    const val NO_NETWORK = "no-network"
-
     // Admin screens. The two tabs come first, then the review screen opened from the queue.
     const val ADMIN_REPORTS = "admin/reports"
     const val ADMIN_USERS = "admin/users"
