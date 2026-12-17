@@ -14,7 +14,8 @@ import com.unseen.app.ui.screens.place.CreateEditPlaceScreen
 // Owns the photo picker and the system back button, because both need a Composable to live in.
 @Composable
 fun CreateEditRoute(
-    onBack: () -> Unit,
+    // Null on the Create tab, which has nowhere to go back to; Edit passes a real one.
+    onBack: (() -> Unit)?,
     onSaved: (String) -> Unit,
     viewModel: CreateEditViewModel = hiltViewModel()
 ) {
@@ -33,15 +34,18 @@ fun CreateEditRoute(
     }
 
     LaunchedEffect(uiState.leaveWithoutSaving) {
-        if (uiState.leaveWithoutSaving) onBack()
+        if (uiState.leaveWithoutSaving) onBack?.invoke()
     }
 
-    // The system back button must ask the same question as the arrow in the top bar.
-    BackHandler { viewModel.onBackPressed() }
+    // The system back button must ask the same question as the arrow in the top bar, but
+    // only on Edit - on the Create tab back belongs to the tab bar.
+    if (onBack != null) {
+        BackHandler { viewModel.onBackPressed() }
+    }
 
     CreateEditPlaceScreen(
         uiState = uiState,
-        onBack = viewModel::onBackPressed,
+        onBack = if (onBack != null) viewModel::onBackPressed else null,
         onTitleChange = viewModel::onTitleChange,
         onProvinceSelected = viewModel::onProvinceSelected,
         onCategorySelected = viewModel::onCategorySelected,

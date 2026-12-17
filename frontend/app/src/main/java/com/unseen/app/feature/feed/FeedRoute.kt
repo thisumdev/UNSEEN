@@ -11,6 +11,7 @@ import com.unseen.app.ui.screens.place.FeedScreen
 fun FeedRoute(
     onOpenPlace: (String) -> Unit,
     onOpenFilter: () -> Unit,
+    onOpenCreate: () -> Unit,
     viewModel: FeedViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -19,6 +20,7 @@ fun FeedRoute(
         uiState = uiState,
         onOpenPlace = onOpenPlace,
         onOpenFilter = onOpenFilter,
+        onOpenCreate = onOpenCreate,
         onToggleSave = viewModel::onToggleSave,
         onRetry = viewModel::refresh,
         onMessageShown = viewModel::onMessageShown

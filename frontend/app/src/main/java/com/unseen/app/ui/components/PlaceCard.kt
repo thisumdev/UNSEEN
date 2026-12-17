@@ -48,7 +48,7 @@ fun PlaceCard(
         modifier = modifier
             .fillMaxWidth()
             .clickable(onClick = onClick),
-        shape = MaterialTheme.shapes.medium
+        shape = MaterialTheme.shapes.small
     ) {
         Box {
             CoverPhoto(place.photoUrls.firstOrNull(), place.title)
@@ -70,7 +70,7 @@ fun PlaceCard(
         Column(modifier = Modifier.padding(Dimens.SpaceMedium)) {
             Text(
                 text = place.title,
-                style = MaterialTheme.typography.titleMedium,
+                style = MaterialTheme.typography.titleLarge,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
@@ -81,7 +81,8 @@ fun PlaceCard(
                     painter = painterResource(R.drawable.ic_location),
                     contentDescription = null,
                     modifier = Modifier.size(Dimens.SpaceMedium),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    // The design picks out the pin in the gold accent, not the muted text colour.
+                    tint = MaterialTheme.colorScheme.tertiary
                 )
                 Spacer(Modifier.size(Dimens.SpaceExtraSmall))
                 Text(
@@ -165,14 +166,22 @@ private fun OverlayBadge(text: String) {
         color = MaterialTheme.colorScheme.surface,
         contentColor = MaterialTheme.colorScheme.primary
     ) {
-        Text(
-            text = text,
-            style = MaterialTheme.typography.labelMedium,
+        Row(
             modifier = Modifier.padding(
                 horizontal = Dimens.SpaceMedium,
                 vertical = Dimens.SpaceExtraSmall
+            ),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceExtraSmall)
+        ) {
+            // The small status dot the design puts in front of every category label.
+            Box(
+                modifier = Modifier
+                    .size(6.dp)
+                    .background(MaterialTheme.colorScheme.primary, CircleShape)
             )
-        )
+            Text(text = text, style = MaterialTheme.typography.labelMedium)
+        }
     }
 }
 
@@ -229,13 +238,19 @@ private fun CoverPhoto(url: String?, title: String) {
                 modifier = Modifier.fillMaxSize(),
                 contentScale = ContentScale.Crop
             )
-            // The design darkens the photo slightly so the white badges stay readable on it.
+            // The design deepens the photo into green at the bottom, which is what the white
+            // badges and the title underneath are read against.
+            val scrim = MaterialTheme.colorScheme.primary
             Box(
                 modifier = Modifier
                     .fillMaxSize()
                     .background(
                         Brush.verticalGradient(
-                            listOf(Color.Black.copy(alpha = 0.18f), Color.Transparent)
+                            listOf(
+                                Color.Black.copy(alpha = 0.20f),
+                                Color.Transparent,
+                                scrim.copy(alpha = 0.60f)
+                            )
                         )
                     )
             )
