@@ -25,7 +25,7 @@ import androidx.compose.foundation.shape.CircleShape
 import com.unseen.app.R
 import com.unseen.app.feature.auth.LoginUiState
 import com.unseen.app.ui.components.AppButton
-import com.unseen.app.ui.components.AppLogo
+import com.unseen.app.ui.components.AppLogoStacked
 import com.unseen.app.ui.components.AppTextField
 import com.unseen.app.ui.components.AuthSwitchPrompt
 import com.unseen.app.ui.theme.Dimens
@@ -50,7 +50,7 @@ fun LoginScreen(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Spacer(Modifier.height(Dimens.SpaceLarge))
-        AppLogo()
+        AppLogoStacked()
         Spacer(Modifier.height(Dimens.SpaceSmall))
         // The design sets the tagline in a small pill under the wordmark.
         Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surfaceVariant) {
