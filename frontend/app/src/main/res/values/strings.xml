@@ -52,6 +52,7 @@
     <string name="error_password_empty">Please enter your password</string>
     <string name="error_name_length">Your name needs between 2 and 60 characters</string>
     <string name="error_password_length">Your password needs between 8 and 72 characters</string>
+    <string name="error_password_rules">Use at least 8 characters with one capital letter, one small letter and one symbol</string>
     <string name="error_password_mismatch">The two passwords do not match</string>
     <string name="error_terms_required">Please accept the guidelines to continue</string>
 
@@ -97,6 +98,12 @@
     <string name="details_title">Place Details</string>
     <string name="details_about">About this place</string>
     <string name="details_shared_by">Shared by %1$s on %2$s</string>
+    <string name="details_documented_by">Documented by %1$s</string>
+    <string name="details_added_on">Added %1$s</string>
+    <string name="details_likes_caption">Likes</string>
+    <string name="details_comments_caption">Comments</string>
+    <string name="details_save">Save</string>
+    <string name="details_place">Place</string>
     <string name="details_likes">%1$d likes</string>
     <string name="details_comments">%1$d comments</string>
     <string name="details_photo_count">%1$d photos</string>
@@ -191,6 +198,11 @@
     <string name="profile_my_uploads_caption">Manage the places you published</string>
     <string name="profile_settings_caption">Theme, account and app details</string>
     <string name="profile_photo_description">%1$s\'s profile photo</string>
+    <string name="profile_edit">Edit profile</string>
+    <string name="profile_edit_title">Edit your profile</string>
+    <string name="profile_change_photo">Change your profile photo</string>
+    <string name="profile_bio_label">Description</string>
+    <string name="profile_bio_count">%1$d/200</string>
     <string name="role_user">Explorer</string>
     <string name="role_admin">Administrator</string>
 
@@ -198,6 +210,7 @@
     <string name="uploads_title">My Uploads</string>
     <string name="uploads_count">%1$d published</string>
     <string name="uploads_subtitle">The places you have contributed across Sri Lanka.</string>
+    <string name="uploads_added">Added %1$s</string>
     <string name="uploads_empty">You have not posted a place yet.</string>
     <string name="uploads_deleted">Post deleted</string>
 

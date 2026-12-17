@@ -76,6 +76,20 @@ class ProfileRepositoryImpl @Inject constructor(
         }
     }
 
+    override suspend fun saveProfileDetails(displayName: String, bio: String): Result<Unit> {
+        println("[profile] saving the name and description")
+        return try {
+            val profile = api.updateProfile(
+                ProfileUpdateDto(displayName = displayName, bio = bio)
+            )
+            profileDao.upsert(profile.toEntity())
+            Result.success(Unit)
+        } catch (error: Exception) {
+            println("[profile] could not save the details: ${error.javaClass.simpleName}")
+            Result.failure(Exception(readableMessage(error, json)))
+        }
+    }
+
     override suspend fun saveAvatar(photoUri: String): Result<Unit> {
         println("[profile] uploading a profile photo")
         return try {

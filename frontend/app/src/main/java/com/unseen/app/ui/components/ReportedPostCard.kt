@@ -1,6 +1,10 @@
 package com.unseen.app.ui.components
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Button
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -65,7 +69,11 @@ fun ReportedPostCard(
             )
 
             Spacer(Modifier.height(Dimens.SpaceSmall))
-            Column(verticalArrangement = Arrangement.spacedBy(Dimens.SpaceExtraSmall)) {
+            // The design lays the reasons out across the card, wrapping only when they do not fit.
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSmall),
+                verticalArrangement = Arrangement.spacedBy(Dimens.SpaceExtraSmall)
+            ) {
                 post.reasons.forEach { reason -> AppChip(reason) }
             }
 
@@ -80,18 +88,26 @@ fun ReportedPostCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(Modifier.weight(1f))
-                Text(
-                    text = stringResource(R.string.admin_review),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary
-                )
-                Spacer(Modifier.width(Dimens.SpaceExtraSmall))
-                Icon(
-                    painter = painterResource(R.drawable.ic_arrow_forward),
-                    contentDescription = null,
-                    modifier = Modifier.size(Dimens.SpaceMedium),
-                    tint = MaterialTheme.colorScheme.primary
-                )
+                // The design makes Review a solid pill button, not a line of green text.
+                Button(
+                    onClick = onReview,
+                    shape = CircleShape,
+                    contentPadding = PaddingValues(
+                        horizontal = Dimens.SpaceMedium,
+                        vertical = Dimens.SpaceSmall
+                    )
+                ) {
+                    Text(
+                        text = stringResource(R.string.admin_review),
+                        style = MaterialTheme.typography.labelLarge
+                    )
+                    Spacer(Modifier.width(Dimens.SpaceExtraSmall))
+                    Icon(
+                        painter = painterResource(R.drawable.ic_arrow_forward),
+                        contentDescription = null,
+                        modifier = Modifier.size(Dimens.SpaceMedium)
+                    )
+                }
             }
         }
     }

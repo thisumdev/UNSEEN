@@ -47,7 +47,6 @@ import com.unseen.app.ui.components.ConfirmDialog
 import com.unseen.app.ui.components.MemberBottomBar
 import com.unseen.app.ui.components.isAdminTab
 import com.unseen.app.ui.components.isMemberTab
-import com.unseen.app.ui.screens.network.NoNetworkScreen
 import com.unseen.app.ui.screens.splash.SplashScreen
 import kotlinx.coroutines.delay
 
@@ -132,11 +131,6 @@ fun UnseenNavGraph(
             memberGraph(navController)
 
             adminGraph(navController, onLogout = adminViewModel::onLogoutClicked)
-
-            // Screen 14, reached from any screen that has no internet and nothing cached.
-            composable(UnseenDestinations.NO_NETWORK) {
-                NoNetworkScreen(onTryAgain = { navController.popBackStack() })
-            }
         }
     }
 
@@ -165,7 +159,8 @@ private fun NavGraphBuilder.memberGraph(navController: NavHostController) {
                     navController.navigate(UnseenDestinations.placeDetails(placeId))
                 },
                 onOpenFilter = { navController.navigate(UnseenDestinations.FILTER) },
-                onNoNetwork = { navController.navigate(UnseenDestinations.NO_NETWORK) }
+                // The button opens the Create tab itself, so the tab bar follows along.
+                onOpenCreate = { navController.openTab(UnseenDestinations.PLACE_CREATE) }
             )
         }
 
@@ -204,8 +199,10 @@ private fun NavGraphBuilder.memberGraph(navController: NavHostController) {
         }
 
         composable(UnseenDestinations.PLACE_CREATE) {
+            // Create is one of the four tabs, so it gets no back arrow - only Edit, which is
+            // opened on top of My Uploads, has somewhere to go back to.
             CreateEditRoute(
-                onBack = { navController.popBackStack() },
+                onBack = null,
                 onSaved = { placeId -> navController.openSavedPlace(placeId) }
             )
         }
@@ -289,8 +286,7 @@ private fun NavGraphBuilder.adminGraph(
                 onOpenReview = { placeId ->
                     navController.navigate(UnseenDestinations.adminReportReview(placeId))
                 },
-                onLogout = onLogout,
-                onNoNetwork = { navController.navigate(UnseenDestinations.NO_NETWORK) }
+                onLogout = onLogout
             )
         }
 

@@ -1,6 +1,7 @@
 package com.unseen.app.ui.components
 
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -21,11 +22,17 @@ fun AdminTopBar(
     modifier: Modifier = Modifier,
     onBack: (() -> Unit)? = null
 ) {
-    AppTopBar(title = title, modifier = modifier, onBack = onBack) {
+    AppTopBar(
+        title = title,
+        modifier = modifier,
+        onBack = onBack,
+        // The admin screens carry the large title, like the other root screens do.
+        titleStyle = if (onBack == null) MaterialTheme.typography.titleLarge else null
+    ) {
         Surface(
-            shape = MaterialTheme.shapes.small,
-            color = MaterialTheme.colorScheme.primary,
-            contentColor = MaterialTheme.colorScheme.onPrimary
+            shape = CircleShape,
+            color = MaterialTheme.colorScheme.secondaryContainer,
+            contentColor = MaterialTheme.colorScheme.onSecondaryContainer
         ) {
             Text(
                 text = stringResource(R.string.admin_badge),

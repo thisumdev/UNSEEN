@@ -6,7 +6,6 @@ import com.unseen.app.R
 import com.unseen.app.core.domain.model.Place
 import com.unseen.app.core.domain.repository.PlaceRepository
 import com.unseen.app.core.domain.repository.SavedRepository
-import com.unseen.app.core.session.ConnectivityObserver
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -19,8 +18,7 @@ import javax.inject.Inject
 @HiltViewModel
 class FeedViewModel @Inject constructor(
     private val placeRepository: PlaceRepository,
-    private val savedRepository: SavedRepository,
-    private val connectivityObserver: ConnectivityObserver
+    private val savedRepository: SavedRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(FeedUiState())
@@ -78,20 +76,10 @@ class FeedViewModel @Inject constructor(
                 onFailure = { error ->
                     println("[feed] refresh failed: ${error.message}")
                     _uiState.update {
-                        it.copy(
-                            isLoading = false,
-                            errorMessage = error.message,
-                            // With cached places the banner is enough; with none there is
-                            // nothing to show, so the No Network screen is the honest answer.
-                            showNoNetwork = it.places.isEmpty() && !connectivityObserver.isOnline()
-                        )
+                        it.copy(isLoading = false, errorMessage = error.message)
                     }
                 }
             )
         }
-    }
-
-    fun onNoNetworkShown() {
-        _uiState.update { it.copy(showNoNetwork = false) }
     }
 }

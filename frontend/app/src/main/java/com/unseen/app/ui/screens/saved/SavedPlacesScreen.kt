@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -52,7 +53,13 @@ fun SavedPlacesScreen(
         // The nav graph already pads for the system bars; this one must not pad again.
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         modifier = modifier.fillMaxSize(),
-        topBar = { AppTopBar(title = stringResource(R.string.saved_title)) },
+        topBar = {
+            AppTopBar(
+                title = stringResource(R.string.saved_title),
+                titleStyle = MaterialTheme.typography.titleLarge,
+                titleColor = MaterialTheme.colorScheme.primary
+            )
+        },
         snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { innerPadding ->
         Column(modifier = Modifier.padding(innerPadding)) {
@@ -65,7 +72,8 @@ fun SavedPlacesScreen(
             ListHeader(
                 title = stringResource(R.string.saved_title),
                 subtitle = stringResource(R.string.saved_offline_note),
-                countLabel = stringResource(R.string.saved_count, uiState.places.size)
+                countLabel = stringResource(R.string.saved_count, uiState.places.size),
+                subtitleIcon = R.drawable.ic_bookmark
             )
 
             when {
