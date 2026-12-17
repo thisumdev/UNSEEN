@@ -34,6 +34,44 @@ class SettingsViewModel @Inject constructor(
                 _uiState.update { it.copy(pendingCount = count) }
             }
         }
+        viewModelScope.launch {
+            profileRepository.observeProfile().collect { profile ->
+                if (profile != null) {
+                    _uiState.update {
+                        it.copy(displayName = profile.displayName, email = profile.email)
+                    }
+                }
+            }
+        }
+    }
+
+    fun onEditNameClicked() {
+        _uiState.update { it.copy(editedName = it.displayName) }
+    }
+
+    fun onEditedNameChange(value: String) {
+        _uiState.update { it.copy(editedName = value) }
+    }
+
+    fun onCancelEditName() {
+        _uiState.update { it.copy(editedName = null) }
+    }
+
+    fun onSaveName() {
+        val name = _uiState.value.editedName?.trim().orEmpty()
+        // The backend rejects anything outside this range, so a bad name never leaves the phone.
+        if (name.length !in 2..60) {
+            println("[settings] name rejected by validation")
+            return
+        }
+
+        viewModelScope.launch {
+            _uiState.update { it.copy(editedName = null) }
+            profileRepository.saveDisplayName(name).onFailure { error ->
+                println("[settings] name not saved: ${error.message}")
+                _uiState.update { it.copy(errorMessage = error.message) }
+            }
+        }
     }
 
     // The choice is stored on the phone first, so the screen redraws even if the server call fails.

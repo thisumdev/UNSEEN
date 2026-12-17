@@ -23,6 +23,10 @@ fun SettingsRoute(
         uiState = uiState,
         onBack = onBack,
         onThemeSelected = viewModel::onThemeSelected,
+        onEditNameClicked = viewModel::onEditNameClicked,
+        onEditedNameChange = viewModel::onEditedNameChange,
+        onSaveName = viewModel::onSaveName,
+        onCancelEditName = viewModel::onCancelEditName,
         onLogoutClicked = viewModel::onLogoutClicked,
         onConfirmLogout = viewModel::onConfirmLogout,
         onDismissDialog = viewModel::onDismissDialog

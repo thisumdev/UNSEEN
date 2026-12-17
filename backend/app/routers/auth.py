@@ -10,7 +10,7 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 @router.post("/register", response_model=TokenResponse, status_code=201)
 def register(body: RegisterRequest) -> dict:
     try:
-        return auth_service.register(body.email, body.password, body.display_name)
+        return auth_service.register(body.email, body.password, body.display_name, body.bio)
     except AppError as error:
         raise HTTPException(status_code=error.status_code, detail=error.message)
 

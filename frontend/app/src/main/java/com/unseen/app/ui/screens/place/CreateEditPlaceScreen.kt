@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -30,6 +31,8 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.Row
 import coil3.compose.AsyncImage
 import com.unseen.app.R
 import com.unseen.app.core.domain.model.PlaceCategory
@@ -70,6 +73,8 @@ fun CreateEditPlaceScreen(
     }
 
     Scaffold(
+        // The nav graph already pads for the system bars; this one must not pad again.
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         modifier = modifier.fillMaxSize(),
         topBar = { AppTopBar(title = screenTitle, onBack = onBack) }
     ) { innerPadding ->
@@ -85,6 +90,42 @@ fun CreateEditPlaceScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(Dimens.ScreenPadding)
         ) {
+            // The design opens the form with the mode spelled out, not just the top bar title.
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(text = screenTitle, style = MaterialTheme.typography.headlineMedium)
+                    Text(
+                        text = stringResource(
+                            if (uiState.isEditing) {
+                                R.string.create_subtitle_edit
+                            } else {
+                                R.string.create_subtitle_new
+                            }
+                        ),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surfaceVariant) {
+                    Text(
+                        text = stringResource(
+                            if (uiState.isEditing) {
+                                R.string.create_mode_edit
+                            } else {
+                                R.string.create_mode_new
+                            }
+                        ),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(
+                            horizontal = Dimens.SpaceMedium,
+                            vertical = Dimens.SpaceExtraSmall
+                        )
+                    )
+                }
+            }
+
+            Spacer(Modifier.height(Dimens.SpaceLarge))
             AppTextField(
                 label = stringResource(R.string.create_field_title),
                 value = uiState.title,

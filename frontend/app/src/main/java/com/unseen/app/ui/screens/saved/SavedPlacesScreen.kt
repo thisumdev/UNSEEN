@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Scaffold
@@ -19,6 +20,7 @@ import com.unseen.app.R
 import com.unseen.app.core.domain.model.Place
 import com.unseen.app.feature.saved.SavedUiState
 import com.unseen.app.ui.components.AppTopBar
+import com.unseen.app.ui.components.ListHeader
 import com.unseen.app.ui.components.EmptyState
 import com.unseen.app.ui.components.ErrorState
 import com.unseen.app.ui.components.LoadingState
@@ -47,6 +49,8 @@ fun SavedPlacesScreen(
     }
 
     Scaffold(
+        // The nav graph already pads for the system bars; this one must not pad again.
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         modifier = modifier.fillMaxSize(),
         topBar = { AppTopBar(title = stringResource(R.string.saved_title)) },
         snackbarHost = { SnackbarHost(snackbarHostState) }
@@ -58,6 +62,12 @@ fun SavedPlacesScreen(
                 OfflineBanner()
             }
 
+            ListHeader(
+                title = stringResource(R.string.saved_title),
+                subtitle = stringResource(R.string.saved_offline_note),
+                countLabel = stringResource(R.string.saved_count, uiState.places.size)
+            )
+
             when {
                 uiState.places.isEmpty() && uiState.isLoading -> LoadingState()
 
@@ -68,7 +78,7 @@ fun SavedPlacesScreen(
 
                 else -> LazyColumn(
                     contentPadding = PaddingValues(Dimens.ScreenPadding),
-                    verticalArrangement = Arrangement.spacedBy(Dimens.SpaceMedium)
+                    verticalArrangement = Arrangement.spacedBy(Dimens.SpaceLarge)
                 ) {
                     items(uiState.places, key = { it.id }) { place ->
                         PlaceCard(

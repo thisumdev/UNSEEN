@@ -8,6 +8,10 @@ enum class SettingsDialog { LOG_OUT, UNSYNCED_LOG_OUT }
 // following the system setting.
 data class SettingsUiState(
     val theme: String? = null,
+    val displayName: String = "",
+    val email: String = "",
+    // Not null while the name dialog is open; holds whatever has been typed so far.
+    val editedName: String? = null,
     val pendingCount: Int = 0,
     val dialog: SettingsDialog? = null,
     val isLoggedOut: Boolean = false,

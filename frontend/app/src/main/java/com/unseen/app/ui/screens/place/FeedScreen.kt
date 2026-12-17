@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Icon
@@ -24,6 +25,7 @@ import com.unseen.app.R
 import com.unseen.app.core.domain.model.Place
 import com.unseen.app.feature.feed.FeedUiState
 import com.unseen.app.ui.components.AppTopBar
+import com.unseen.app.ui.components.ListHeader
 import com.unseen.app.ui.components.EmptyState
 import com.unseen.app.ui.components.ErrorState
 import com.unseen.app.ui.components.LoadingState
@@ -37,7 +39,6 @@ fun FeedScreen(
     uiState: FeedUiState,
     onOpenPlace: (String) -> Unit,
     onOpenFilter: () -> Unit,
-    onCreatePlace: () -> Unit,
     onToggleSave: (Place) -> Unit,
     onRetry: () -> Unit,
     onMessageShown: () -> Unit,
@@ -54,6 +55,8 @@ fun FeedScreen(
     }
 
     Scaffold(
+        // The nav graph already pads for the system bars; this one must not pad again.
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         modifier = modifier.fillMaxSize(),
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
@@ -62,12 +65,6 @@ fun FeedScreen(
                     Icon(
                         painter = painterResource(R.drawable.ic_filter),
                         contentDescription = stringResource(R.string.feed_open_filter)
-                    )
-                }
-                IconButton(onClick = onCreatePlace) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_add),
-                        contentDescription = stringResource(R.string.feed_create_place)
                     )
                 }
             }
@@ -79,6 +76,11 @@ fun FeedScreen(
                 OfflineBanner()
             }
 
+            ListHeader(
+                title = stringResource(R.string.feed_title),
+                subtitle = stringResource(R.string.feed_subtitle)
+            )
+
             when {
                 uiState.places.isEmpty() && uiState.isLoading -> LoadingState()
 
@@ -87,33 +89,16 @@ fun FeedScreen(
 
                 uiState.places.isEmpty() -> EmptyState(stringResource(R.string.feed_empty))
 
-                else -> {
-                    Text(
-                        text = stringResource(R.string.feed_title),
-                        style = MaterialTheme.typography.titleLarge,
-                        modifier = Modifier.padding(
-                            start = Dimens.ScreenPadding,
-                            end = Dimens.ScreenPadding,
-                            top = Dimens.SpaceSmall
+                else -> LazyColumn(
+                    contentPadding = PaddingValues(Dimens.ScreenPadding),
+                    verticalArrangement = Arrangement.spacedBy(Dimens.SpaceLarge)
+                ) {
+                    items(uiState.places, key = { it.id }) { place ->
+                        PlaceCard(
+                            place = place,
+                            onClick = { onOpenPlace(place.id) },
+                            onToggleSave = { onToggleSave(place) }
                         )
-                    )
-                    Text(
-                        text = stringResource(R.string.feed_subtitle),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(horizontal = Dimens.ScreenPadding)
-                    )
-                    LazyColumn(
-                        contentPadding = PaddingValues(Dimens.ScreenPadding),
-                        verticalArrangement = Arrangement.spacedBy(Dimens.SpaceMedium)
-                    ) {
-                        items(uiState.places, key = { it.id }) { place ->
-                            PlaceCard(
-                                place = place,
-                                onClick = { onOpenPlace(place.id) },
-                                onToggleSave = { onToggleSave(place) }
-                            )
-                        }
                     }
                 }
             }

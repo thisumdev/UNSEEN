@@ -21,6 +21,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.foundation.shape.CircleShape
 import com.unseen.app.R
 import com.unseen.app.feature.auth.LoginUiState
 import com.unseen.app.ui.components.AppButton
@@ -51,11 +52,18 @@ fun LoginScreen(
         Spacer(Modifier.height(Dimens.SpaceLarge))
         AppLogo()
         Spacer(Modifier.height(Dimens.SpaceSmall))
-        Text(
-            text = stringResource(R.string.app_tagline).uppercase(),
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+        // The design sets the tagline in a small pill under the wordmark.
+        Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surfaceVariant) {
+            Text(
+                text = stringResource(R.string.app_tagline).uppercase(),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(
+                    horizontal = Dimens.SpaceMedium,
+                    vertical = Dimens.SpaceExtraSmall
+                )
+            )
+        }
 
         Spacer(Modifier.height(Dimens.SpaceLarge))
         Text(

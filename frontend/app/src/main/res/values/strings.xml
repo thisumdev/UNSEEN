@@ -28,6 +28,24 @@
     <string name="hint_password_length">Minimum 8 characters</string>
     <string name="password_show">Show</string>
     <string name="password_hide">Hide</string>
+    <string name="password_strength">Password strength</string>
+    <string name="password_strength_weak">Weak</string>
+    <string name="password_strength_medium">Medium</string>
+    <string name="password_strength_strong">Strong</string>
+
+    <!-- Register: the second step, where the new member sets up their profile -->
+    <string name="setup_title">Account Setup</string>
+    <string name="setup_subtitle">Add a photo and a short description so other explorers know who you are.</string>
+    <string name="setup_photo_label">Profile Photo</string>
+    <string name="setup_photo_add">Add a photo</string>
+    <string name="setup_photo_change">Change photo</string>
+    <string name="setup_photo_description">Your profile photo</string>
+    <string name="setup_bio_label">About You</string>
+    <string name="setup_bio_hint">What do you explore?</string>
+    <string name="setup_bio_counter">%1$d / 200 characters</string>
+    <string name="setup_skip_note">Both are optional — you can add them later.</string>
+    <string name="action_continue">Continue</string>
+    <string name="error_bio_length">Your description can be at most 200 characters</string>
 
     <!-- Validation messages -->
     <string name="error_email_empty">Please enter your email address</string>
@@ -65,6 +83,8 @@
 
     <!-- Filtered Places screen -->
     <string name="filter_title">Filtered Places</string>
+    <string name="filter_eyebrow">Expedition index</string>
+    <string name="filter_subtitle">Refine by province and category</string>
     <string name="filter_province_label">Province</string>
     <string name="filter_category_label">Category</string>
     <string name="filter_all_provinces">All provinces</string>
@@ -90,6 +110,10 @@
     <!-- Create / Edit Place screen -->
     <string name="create_title_new">Create Place</string>
     <string name="create_title_edit">Edit Place</string>
+    <string name="create_subtitle_new">Document an untouched sanctuary</string>
+    <string name="create_subtitle_edit">Update the place you published</string>
+    <string name="create_mode_new">New place</string>
+    <string name="create_mode_edit">Editing</string>
     <string name="create_field_title">Place Title</string>
     <string name="create_field_category">Category</string>
     <string name="create_field_province">Province</string>
@@ -147,6 +171,8 @@
 
     <!-- Saved Places screen -->
     <string name="saved_title">Saved Places</string>
+    <string name="saved_count">%1$d saved</string>
+    <string name="saved_offline_note">Ready to read offline on your expeditions</string>
     <string name="saved_empty">You have not saved any places yet.</string>
     <string name="saved_added">Place saved</string>
     <string name="saved_removed">Removed from saved</string>
@@ -157,9 +183,21 @@
     <string name="profile_saved">Saved</string>
     <string name="profile_my_uploads">My Uploads</string>
     <string name="profile_not_loaded">Your profile could not be loaded.</string>
+    <string name="profile_member_since">Member since %1$s</string>
+    <string name="profile_no_bio">No description yet.</string>
+    <string name="profile_uploads_caption">Places you shared</string>
+    <string name="profile_saved_caption">Kept for offline</string>
+    <string name="profile_section">Your content</string>
+    <string name="profile_my_uploads_caption">Manage the places you published</string>
+    <string name="profile_settings_caption">Theme, account and app details</string>
+    <string name="profile_photo_description">%1$s\'s profile photo</string>
+    <string name="role_user">Explorer</string>
+    <string name="role_admin">Administrator</string>
 
     <!-- My Uploads screen -->
     <string name="uploads_title">My Uploads</string>
+    <string name="uploads_count">%1$d published</string>
+    <string name="uploads_subtitle">The places you have contributed across Sri Lanka.</string>
     <string name="uploads_empty">You have not posted a place yet.</string>
     <string name="uploads_deleted">Post deleted</string>
 
@@ -168,6 +206,17 @@
     <string name="settings_appearance">Appearance</string>
     <string name="settings_theme_light">Light</string>
     <string name="settings_theme_dark">Dark</string>
+    <string name="settings_eyebrow">Preferences &amp; system</string>
+    <string name="settings_heading">Explorer settings</string>
+    <string name="settings_theme_light_caption">Linen wash and high contrast</string>
+    <string name="settings_theme_dark_caption">Deep rainforest night</string>
+    <string name="settings_account">Account Information</string>
+    <string name="settings_app_info">App Information</string>
+    <string name="settings_version">Version</string>
+    <string name="settings_version_value">UNSEEN Android %1$s</string>
+    <string name="settings_edit">Edit</string>
+    <string name="settings_edit_name_title">Edit your name</string>
+    <string name="settings_footer">UNSEEN • Preserving Sri Lanka\'s hidden places</string>
     <string name="settings_sync">Sync status</string>
     <string name="settings_sync_done">All changes are synced</string>
     <string name="settings_sync_waiting">%1$d changes waiting to sync</string>
@@ -230,6 +279,7 @@
     <!-- User Management screen -->
     <string name="admin_users_title">User Management</string>
     <string name="admin_users_count">%1$d members</string>
+    <string name="admin_users_subtitle">Everyone with an UNSEEN account</string>
     <string name="admin_users_empty">There are no users yet.</string>
     <string name="admin_user_counts">Joined %1$s • %2$d posts</string>
     <string name="admin_user_reported">%1$d reported</string>
@@ -248,6 +298,7 @@
     <!-- No Network screen -->
     <string name="no_network_title">No Internet Connection</string>
     <string name="no_network_message">Please check your internet connection and try again.</string>
+    <string name="no_network_pill">Sync paused</string>
 
     <!-- Offline sync -->
     <string name="state_pending_sync">Waiting to sync</string>

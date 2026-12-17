@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -38,9 +37,7 @@ fun AppLogo(modifier: Modifier = Modifier) {
                 painter = painterResource(R.drawable.ic_unseen_logo),
                 contentDescription = stringResource(R.string.logo_description),
                 tint = MaterialTheme.colorScheme.onPrimary,
-                modifier = Modifier
-                    .size(Dimens.IconSize)
-                    .padding(top = 2.dp)
+                modifier = Modifier.size(26.dp)
             )
         }
         Text(

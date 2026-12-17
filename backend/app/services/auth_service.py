@@ -12,7 +12,7 @@ def _load_profile(user_id: str) -> dict:
         raise AppError("Account has no profile", 404)
 
 
-def register(email: str, password: str, display_name: str) -> dict:
+def register(email: str, password: str, display_name: str, bio: str | None = None) -> dict:
     """Create the Supabase Auth account, then our profile row, then sign in."""
     print(f"[auth] registering {email}")
 
@@ -30,7 +30,10 @@ def register(email: str, password: str, display_name: str) -> dict:
     user_id = created.user.id
 
     try:
-        get_supabase().table("users").insert({"id": user_id, "display_name": display_name}).execute()
+        row = {"id": user_id, "display_name": display_name}
+        if bio:
+            row["bio"] = bio
+        get_supabase().table("users").insert(row).execute()
     except Exception as error:
         # An auth account with no profile row would break every later request, so undo it.
         print(f"[auth] profile insert failed for {user_id}, removing the account: {error}")

@@ -1,6 +1,11 @@
 package com.unseen.app.ui.navigation
 
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -43,10 +48,16 @@ import com.unseen.app.ui.components.MemberBottomBar
 import com.unseen.app.ui.components.isAdminTab
 import com.unseen.app.ui.components.isMemberTab
 import com.unseen.app.ui.screens.network.NoNetworkScreen
+import com.unseen.app.ui.screens.splash.SplashScreen
+import kotlinx.coroutines.delay
+
+// How long the opening screen stays up before the app moves on.
+private const val SPLASH_MILLIS = 4000L
 
 @Composable
 fun UnseenNavGraph(
-    startDestination: String,
+    // Null until the stored session has been read; the splash screen waits for it.
+    startDestination: String?,
     modifier: Modifier = Modifier,
     navController: NavHostController = rememberNavController()
 ) {
@@ -67,6 +78,10 @@ fun UnseenNavGraph(
 
     Scaffold(
         modifier = modifier,
+        // Only the bottom is padded here. The status bar is left to each screen's own top bar,
+        // which draws its background behind it instead of leaving a blank strip.
+        contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom),
+        containerColor = MaterialTheme.colorScheme.background,
         bottomBar = {
             // The tab bar belongs to the tab screens only, not to details, review or auth.
             if (isMemberTab(currentRoute)) {
@@ -84,9 +99,22 @@ fun UnseenNavGraph(
     ) { innerPadding ->
         NavHost(
             navController = navController,
-            startDestination = startDestination,
+            startDestination = UnseenDestinations.SPLASH,
             modifier = Modifier.padding(innerPadding)
         ) {
+            composable(UnseenDestinations.SPLASH) {
+                SplashScreen()
+                // Wait out the four seconds and the session read, then leave nothing behind.
+                LaunchedEffect(startDestination) {
+                    delay(SPLASH_MILLIS)
+                    if (startDestination != null) {
+                        navController.navigate(startDestination) {
+                            popUpTo(0) { inclusive = true }
+                        }
+                    }
+                }
+            }
+
             composable(UnseenDestinations.LOGIN) {
                 LoginRoute(
                     onSignedIn = { role -> navController.openAreaFor(role) },
@@ -137,7 +165,6 @@ private fun NavGraphBuilder.memberGraph(navController: NavHostController) {
                     navController.navigate(UnseenDestinations.placeDetails(placeId))
                 },
                 onOpenFilter = { navController.navigate(UnseenDestinations.FILTER) },
-                onCreatePlace = { navController.navigate(UnseenDestinations.PLACE_CREATE) },
                 onNoNetwork = { navController.navigate(UnseenDestinations.NO_NETWORK) }
             )
         }

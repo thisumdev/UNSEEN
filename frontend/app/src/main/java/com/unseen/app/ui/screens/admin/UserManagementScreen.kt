@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Card
@@ -25,6 +26,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Surface
+import androidx.compose.ui.unit.dp
+import com.unseen.app.ui.components.ListHeader
 import com.unseen.app.R
 import com.unseen.app.core.domain.model.AdminUser
 import com.unseen.app.core.domain.model.UserRole
@@ -60,6 +67,8 @@ fun UserManagementScreen(
     }
 
     Scaffold(
+        // The nav graph already pads for the system bars; this one must not pad again.
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         modifier = modifier.fillMaxSize(),
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
@@ -79,14 +88,9 @@ fun UserManagementScreen(
                 uiState.users.isEmpty() -> EmptyState(stringResource(R.string.admin_users_empty))
 
                 else -> {
-                    Text(
-                        text = stringResource(R.string.admin_users_count, uiState.users.size),
-                        style = MaterialTheme.typography.titleLarge,
-                        modifier = Modifier.padding(
-                            start = Dimens.ScreenPadding,
-                            end = Dimens.ScreenPadding,
-                            top = Dimens.SpaceSmall
-                        )
+                    ListHeader(
+                        title = stringResource(R.string.admin_users_count, uiState.users.size),
+                        subtitle = stringResource(R.string.admin_users_subtitle)
                     )
                     LazyColumn(
                         contentPadding = PaddingValues(Dimens.ScreenPadding),
@@ -116,11 +120,35 @@ fun UserManagementScreen(
     }
 }
 
+// The design gives every member a green disc with their initials instead of a photo.
+@Composable
+private fun InitialsAvatar(displayName: String) {
+    val initials = displayName.trim().split(" ")
+        .filter { it.isNotEmpty() }
+        .take(2)
+        .joinToString("") { it.first().uppercase() }
+
+    Surface(
+        modifier = Modifier.size(44.dp),
+        shape = CircleShape,
+        color = MaterialTheme.colorScheme.primary,
+        contentColor = MaterialTheme.colorScheme.onPrimary
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            Text(text = initials, style = MaterialTheme.typography.titleSmall)
+        }
+    }
+}
+
 @Composable
 private fun UserRow(user: AdminUser, onDeleteClicked: () -> Unit) {
     Card(modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium) {
         Column(modifier = Modifier.padding(Dimens.SpaceMedium)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceMedium)
+            ) {
+                InitialsAvatar(user.displayName)
                 Text(
                     text = user.displayName,
                     style = MaterialTheme.typography.titleMedium,
@@ -132,6 +160,7 @@ private fun UserRow(user: AdminUser, onDeleteClicked: () -> Unit) {
                     AppChip(stringResource(R.string.admin_badge))
                 }
             }
+            Spacer(Modifier.height(Dimens.SpaceExtraSmall))
             Text(
                 text = user.email,
                 style = MaterialTheme.typography.bodySmall,

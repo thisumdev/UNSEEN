@@ -21,6 +21,9 @@ class User(Base):
     display_name = Column(String(60), nullable=False)
     role = Column(user_role, nullable=False, server_default="USER")
     theme_preference = Column(String(10), nullable=False, server_default="light")
+    # Both filled in at account setup and both optional: a member can skip that step.
+    avatar_path = Column(String(200), nullable=True)
+    bio = Column(String(200), nullable=True)
     created_at = Column(DateTime(timezone=True), nullable=False, server_default=func.now())
 
 

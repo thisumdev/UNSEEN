@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Icon
@@ -28,6 +29,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Surface
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.unit.dp
+import coil3.compose.AsyncImage
 import com.unseen.app.R
 import com.unseen.app.feature.comments.CommentsUiState
 import com.unseen.app.ui.components.AppTopBar
@@ -66,6 +73,8 @@ fun CommentsScreen(
     }
 
     Scaffold(
+        // The nav graph already pads for the system bars; this one must not pad again.
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         modifier = modifier.fillMaxSize(),
         topBar = { AppTopBar(title = stringResource(R.string.comments_title), onBack = onBack) },
         snackbarHost = { SnackbarHost(snackbarHostState) }
@@ -121,42 +130,92 @@ fun CommentsScreen(
     }
 }
 
+// The design opens the screen with a small card for the place the thread belongs to.
 @Composable
 private fun Header(uiState: CommentsUiState, onToggleLike: () -> Unit) {
     val place = uiState.place ?: return
+    val cover = place.photoUrls.firstOrNull()
 
-    Column(modifier = Modifier.padding(horizontal = Dimens.ScreenPadding)) {
-        Text(text = place.title, style = MaterialTheme.typography.titleMedium)
-        Text(
-            text = place.exactLocation,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Spacer(Modifier.height(Dimens.SpaceSmall))
-
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onToggleLike) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_favorite),
-                    contentDescription = stringResource(R.string.action_like),
-                    // A filled heart in the primary colour means the post is already liked.
-                    tint = if (place.isLiked) {
-                        MaterialTheme.colorScheme.primary
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
+    Column(modifier = Modifier.padding(Dimens.ScreenPadding)) {
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = MaterialTheme.shapes.medium,
+            color = MaterialTheme.colorScheme.surface
+        ) {
+            Row(
+                modifier = Modifier.padding(Dimens.SpaceMedium),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceMedium)
+            ) {
+                Surface(
+                    modifier = Modifier.size(56.dp),
+                    shape = MaterialTheme.shapes.small,
+                    color = MaterialTheme.colorScheme.surfaceVariant
+                ) {
+                    if (cover != null) {
+                        AsyncImage(
+                            model = cover,
+                            contentDescription = stringResource(
+                                R.string.photo_of_place,
+                                place.title
+                            ),
+                            contentScale = ContentScale.Crop
+                        )
                     }
+                }
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = place.title,
+                        style = MaterialTheme.typography.titleSmall,
+                        maxLines = 1
+                    )
+                    Text(
+                        text = place.exactLocation,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1
+                    )
+                }
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    IconButton(onClick = onToggleLike) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_favorite),
+                            contentDescription = stringResource(R.string.action_like),
+                            // A filled heart in the primary colour means it is already liked.
+                            tint = if (place.isLiked) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            }
+                        )
+                    }
+                    Text(
+                        text = place.likeCount.toString(),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+        }
+
+        Spacer(Modifier.height(Dimens.SpaceMedium))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = stringResource(R.string.comments_title),
+                style = MaterialTheme.typography.titleSmall
+            )
+            Spacer(Modifier.size(Dimens.SpaceSmall))
+            Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surfaceVariant) {
+                Text(
+                    text = place.commentCount.toString(),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(
+                        horizontal = Dimens.SpaceSmall,
+                        vertical = 2.dp
+                    )
                 )
             }
-            Text(
-                text = stringResource(R.string.details_likes, place.likeCount),
-                style = MaterialTheme.typography.labelMedium
-            )
-            Spacer(Modifier.weight(1f))
-            Text(
-                text = stringResource(R.string.details_comments, place.commentCount),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
         }
     }
 }
