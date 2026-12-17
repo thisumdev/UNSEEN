@@ -98,6 +98,12 @@
     <string name="details_title">Place Details</string>
     <string name="details_about">About this place</string>
     <string name="details_shared_by">Shared by %1$s on %2$s</string>
+    <string name="details_documented_by">Documented by %1$s</string>
+    <string name="details_added_on">Added %1$s</string>
+    <string name="details_likes_caption">Likes</string>
+    <string name="details_comments_caption">Comments</string>
+    <string name="details_save">Save</string>
+    <string name="details_place">Place</string>
     <string name="details_likes">%1$d likes</string>
     <string name="details_comments">%1$d comments</string>
     <string name="details_photo_count">%1$d photos</string>
@@ -204,6 +210,7 @@
     <string name="uploads_title">My Uploads</string>
     <string name="uploads_count">%1$d published</string>
     <string name="uploads_subtitle">The places you have contributed across Sri Lanka.</string>
+    <string name="uploads_added">Added %1$s</string>
     <string name="uploads_empty">You have not posted a place yet.</string>
     <string name="uploads_deleted">Post deleted</string>
 
