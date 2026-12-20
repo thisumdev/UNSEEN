@@ -38,6 +38,8 @@ fun AppTextField(
     keyboardType: KeyboardType = KeyboardType.Text,
     imeAction: ImeAction = ImeAction.Next,
     singleLine: Boolean = true,
+    // Only the long description fields raise this; every other field stays one line tall.
+    minLines: Int = 1,
     isPassword: Boolean = false,
     passwordVisible: Boolean = false,
     onToggleVisibility: (() -> Unit)? = null,
@@ -80,6 +82,7 @@ fun AppTextField(
             keyboardOptions = KeyboardOptions(keyboardType = keyboardType, imeAction = imeAction),
             isError = error != null,
             singleLine = singleLine,
+            minLines = minLines,
             shape = MaterialTheme.shapes.medium,
             colors = TextFieldDefaults.colors(
                 focusedContainerColor = MaterialTheme.colorScheme.surface,

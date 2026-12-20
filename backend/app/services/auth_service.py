@@ -55,11 +55,11 @@ def login(email: str, password: str) -> dict:
         result = get_supabase_anon().auth.sign_in_with_password({"email": email, "password": password})
     except Exception as error:
         print(f"[auth] login failed for {email}: {error}")
-        raise AppError("Wrong email or password", 401)
+        raise AppError("Invalid email or password", 401)
 
     session = result.session
     if session is None:
-        raise AppError("Wrong email or password", 401)
+        raise AppError("Invalid email or password", 401)
 
     profile = _load_profile(result.user.id)
     print(f"[auth] login ok for {email} as {profile['role']}")

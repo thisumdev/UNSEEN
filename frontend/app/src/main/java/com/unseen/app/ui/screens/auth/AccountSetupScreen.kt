@@ -89,6 +89,7 @@ fun AccountSetupScreen(
             onValueChange = onBioChange,
             placeholder = stringResource(R.string.setup_bio_hint),
             singleLine = false,
+            minLines = 4,
             imeAction = ImeAction.Done,
             helperText = stringResource(R.string.setup_bio_counter, uiState.bio.length)
         )
