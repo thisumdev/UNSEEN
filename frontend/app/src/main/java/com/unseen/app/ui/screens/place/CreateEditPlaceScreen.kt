@@ -98,10 +98,10 @@ fun CreateEditPlaceScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(Dimens.ScreenPadding)
         ) {
-            // The design opens the form with the mode spelled out, not just the top bar title.
+            // The top bar already names the screen, so the form opens with the line of
+            // explanation and the mode pill only.
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(text = screenTitle, style = MaterialTheme.typography.headlineMedium)
                     Text(
                         text = stringResource(
                             if (uiState.isEditing) {

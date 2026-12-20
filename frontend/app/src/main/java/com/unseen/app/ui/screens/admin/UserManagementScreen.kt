@@ -147,39 +147,25 @@ private fun InitialsAvatar(displayName: String) {
 
 @Composable
 private fun UserRow(user: AdminUser, onDeleteClicked: () -> Unit) {
-    // The design keeps the whole member on one line: avatar, details, then the bin.
+    // Avatar on the left, the member's details stacked in the middle, the bin on the right.
     Card(modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium) {
         Row(
             modifier = Modifier.padding(Dimens.SpaceMedium),
-            verticalAlignment = Alignment.CenterVertically,
+            verticalAlignment = Alignment.Top,
             horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceMedium)
         ) {
             InitialsAvatar(user.displayName)
 
-            Column(modifier = Modifier.weight(1f)) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSmall)
-                ) {
-                    Text(
-                        text = user.displayName,
-                        style = MaterialTheme.typography.titleMedium,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f, fill = false)
-                    )
-                    if (user.role == UserRole.ADMIN) {
-                        AppChip(stringResource(R.string.admin_badge))
-                    }
-                    if (user.reportCount > 0) {
-                        // Flagged members read as a warning in the design, not as a plain chip.
-                        AppChip(
-                            text = stringResource(R.string.admin_user_reported, user.reportCount),
-                            container = MaterialTheme.colorScheme.errorContainer,
-                            content = MaterialTheme.colorScheme.error
-                        )
-                    }
-                }
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(Dimens.SpaceExtraSmall)
+            ) {
+                Text(
+                    text = user.displayName,
+                    style = MaterialTheme.typography.titleMedium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
                 Text(
                     text = user.email,
                     style = MaterialTheme.typography.bodySmall,
@@ -196,6 +182,22 @@ private fun UserRow(user: AdminUser, onDeleteClicked: () -> Unit) {
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+                // The chips sit on their own line so a long name never squeezes them.
+                if (user.role == UserRole.ADMIN || user.reportCount > 0) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSmall)) {
+                        if (user.role == UserRole.ADMIN) {
+                            AppChip(stringResource(R.string.admin_badge))
+                        }
+                        if (user.reportCount > 0) {
+                            // Flagged members read as a warning in the design, not a plain chip.
+                            AppChip(
+                                text = stringResource(R.string.admin_user_reported, user.reportCount),
+                                container = MaterialTheme.colorScheme.errorContainer,
+                                content = MaterialTheme.colorScheme.error
+                            )
+                        }
+                    }
+                }
             }
 
             // The backend refuses to delete an admin, so that row is not offered the action.
