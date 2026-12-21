@@ -25,6 +25,18 @@ class MainActivity : ComponentActivity() {
 
     private val viewModel: MainViewModel by viewModels()
 
+    // Coming back to the app is where a session that sat idle too long gets checked.
+    override fun onStart() {
+        super.onStart()
+        viewModel.onAppResumed()
+    }
+
+    // Leaving the app is the moment the idle clock starts counting from.
+    override fun onStop() {
+        super.onStop()
+        viewModel.onAppPaused()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -41,6 +53,7 @@ class MainActivity : ComponentActivity() {
             ) {
                 val startDestination by viewModel.startDestination.collectAsStateWithLifecycle()
                 val isOnline by viewModel.isOnline.collectAsStateWithLifecycle()
+                val sessionExpired by viewModel.sessionExpired.collectAsStateWithLifecycle()
 
                 // A plain Surface, not a Scaffold: the nav graph below already pads for the
                 // status and navigation bars, and a second Scaffold here padded them twice.
@@ -51,7 +64,11 @@ class MainActivity : ComponentActivity() {
                     // Null while the stored session is still being read; the splash screen covers
                     // that wait, so nothing of the real app is shown before the session is known.
                     Box(modifier = Modifier.fillMaxSize()) {
-                        UnseenNavGraph(startDestination = startDestination)
+                        UnseenNavGraph(
+                            startDestination = startDestination,
+                            sessionExpired = sessionExpired,
+                            onSessionExpiryHandled = viewModel::onSessionExpiryHandled
+                        )
 
                         // Drawn over the app, not in place of it, so the screen underneath
                         // keeps its state and comes back as soon as the connection returns.

@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -76,14 +78,21 @@ fun SettingsScreen(
             Spacer(Modifier.height(Dimens.SpaceLarge))
             SectionTitle(stringResource(R.string.settings_appearance))
             Spacer(Modifier.height(Dimens.SpaceSmall))
-            Row(horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceMedium)) {
+            // IntrinsicSize.Min makes the Row as tall as the taller card, so both match even
+            // though the Light caption wraps onto two lines and the Dark one does not.
+            Row(
+                modifier = Modifier.height(IntrinsicSize.Min),
+                horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceMedium)
+            ) {
                 ThemeCard(
                     icon = R.drawable.ic_light_mode,
                     label = stringResource(R.string.settings_theme_light),
                     caption = stringResource(R.string.settings_theme_light_caption),
                     selected = uiState.theme == THEME_LIGHT,
                     onClick = { onThemeSelected(THEME_LIGHT) },
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
                 )
                 ThemeCard(
                     icon = R.drawable.ic_dark_mode,
@@ -91,7 +100,9 @@ fun SettingsScreen(
                     caption = stringResource(R.string.settings_theme_dark_caption),
                     selected = uiState.theme == THEME_DARK,
                     onClick = { onThemeSelected(THEME_DARK) },
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
                 )
             }
 
@@ -288,7 +299,9 @@ private fun ThemeCard(
                         MaterialTheme.colorScheme.primary
                     } else {
                         MaterialTheme.colorScheme.onSurfaceVariant
-                    }
+                    },
+                    // Fixed so the sun and the moon read at the same weight in both cards.
+                    modifier = Modifier.size(Dimens.IconSize)
                 )
                 Spacer(Modifier.weight(1f))
                 // The tick only appears on the theme that is in use, as in the design.
@@ -296,7 +309,8 @@ private fun ThemeCard(
                     Icon(
                         painter = painterResource(R.drawable.ic_check_circle),
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(Dimens.IconSize)
                     )
                 }
             }

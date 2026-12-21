@@ -3,7 +3,9 @@ package com.unseen.app.core.session
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.unseen.app.core.domain.model.UserRole
 import com.unseen.app.core.domain.model.UserSession
@@ -27,6 +29,8 @@ class SessionManager @Inject constructor(
     private val accessTokenKey = stringPreferencesKey("access_token")
     private val refreshTokenKey = stringPreferencesKey("refresh_token")
     private val themeKey = stringPreferencesKey("theme_preference")
+    private val keepSignedInKey = booleanPreferencesKey("keep_signed_in")
+    private val lastActiveKey = longPreferencesKey("last_active_at")
 
     // A damaged DataStore file would otherwise throw on every read, so fall back to "nobody signed in".
     private val preferences: Flow<Preferences> = dataStore.data
@@ -63,7 +67,9 @@ class SessionManager @Inject constructor(
         }
     }
 
-    suspend fun save(session: UserSession) {
+    // keepSignedIn comes from the tick box on the login screen: true means the session is kept
+    // until the user logs out by hand, false means the six hour inactivity rule applies.
+    suspend fun save(session: UserSession, keepSignedIn: Boolean = false) {
         try {
             dataStore.edit { stored ->
                 stored[userIdKey] = session.userId
@@ -71,8 +77,10 @@ class SessionManager @Inject constructor(
                 stored[roleKey] = session.role.name
                 stored[accessTokenKey] = session.accessToken
                 stored[refreshTokenKey] = session.refreshToken
+                stored[keepSignedInKey] = keepSignedIn
+                stored[lastActiveKey] = System.currentTimeMillis()
             }
-            println("[session] saved session for ${session.userId} as ${session.role}")
+            println("[session] saved session for ${session.userId} as ${session.role}, kept = $keepSignedIn")
         } catch (error: Exception) {
             // Losing the session only means the user has to sign in again, so it must not crash the app.
             println("[session] could not save the session: $error")
@@ -88,11 +96,40 @@ class SessionManager @Inject constructor(
         }
     }
 
+    // Stamped every time the app leaves the foreground, so the gap since then is the idle time.
+    suspend fun recordActivity() {
+        try {
+            dataStore.edit { stored -> stored[lastActiveKey] = System.currentTimeMillis() }
+        } catch (error: Exception) {
+            println("[session] could not record the activity time: $error")
+        }
+    }
+
+    // True only for a session that was not asked to be kept and has sat unused for over six hours.
+    suspend fun isInactiveTooLong(): Boolean = try {
+        val stored = preferences.first()
+        val keepSignedIn = stored[keepSignedInKey] ?: false
+        val lastActive = stored[lastActiveKey] ?: 0L
+        val idleFor = System.currentTimeMillis() - lastActive
+        val expired = !keepSignedIn && lastActive > 0L && idleFor > INACTIVITY_LIMIT_MILLIS
+        println("[session] idle for ${idleFor / 60000} minutes, kept = $keepSignedIn, expired = $expired")
+        expired
+    } catch (error: Exception) {
+        // A read failure must not throw the user out, so treat it as "still valid".
+        println("[session] could not check the inactivity: $error")
+        false
+    }
+
     // The OkHttp interceptor runs off the main thread and cannot suspend, so it reads the token this way.
     fun accessTokenBlocking(): String? = try {
         runBlocking { preferences.first()[accessTokenKey] }
     } catch (error: Exception) {
         println("[session] could not read the access token: $error")
         null
+    }
+
+    private companion object {
+        // Six hours of not opening the app signs a non-remembered user out.
+        const val INACTIVITY_LIMIT_MILLIS = 6 * 60 * 60 * 1000L
     }
 }

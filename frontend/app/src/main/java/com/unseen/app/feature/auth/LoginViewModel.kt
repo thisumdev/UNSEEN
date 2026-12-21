@@ -32,6 +32,10 @@ class LoginViewModel @Inject constructor(
         _uiState.update { it.copy(passwordVisible = !it.passwordVisible) }
     }
 
+    fun onToggleKeepSignedIn() {
+        _uiState.update { it.copy(keepSignedIn = !it.keepSignedIn) }
+    }
+
     fun onSubmit() {
         val state = _uiState.value
         val emailError = if (state.email.isBlank()) R.string.error_email_empty else null
@@ -46,7 +50,11 @@ class LoginViewModel @Inject constructor(
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
 
-            val result = authRepository.login(state.email.trim(), state.password)
+            val result = authRepository.login(
+                state.email.trim(),
+                state.password,
+                state.keepSignedIn
+            )
             result.fold(
                 onSuccess = { session ->
                     println("[login] signed in as ${session.role}")

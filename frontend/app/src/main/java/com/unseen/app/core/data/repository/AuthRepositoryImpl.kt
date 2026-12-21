@@ -10,6 +10,7 @@ import com.unseen.app.core.domain.model.UserSession
 import com.unseen.app.core.domain.repository.AuthRepository
 import com.unseen.app.core.session.SessionManager
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.serialization.json.Json
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -40,11 +41,15 @@ class AuthRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun login(email: String, password: String): Result<UserSession> {
-        println("[auth] logging in $email")
+    override suspend fun login(
+        email: String,
+        password: String,
+        keepSignedIn: Boolean
+    ): Result<UserSession> {
+        println("[auth] logging in $email, keep signed in = $keepSignedIn")
         return try {
             val response = api.login(LoginRequestDto(email, password))
-            Result.success(storeSession(response))
+            Result.success(storeSession(response, keepSignedIn))
         } catch (error: Exception) {
             println("[auth] login failed: ${error.javaClass.simpleName}")
             Result.failure(Exception(readableMessage(error, json)))
@@ -65,7 +70,24 @@ class AuthRepositoryImpl @Inject constructor(
         println("[auth] logged out")
     }
 
-    private suspend fun storeSession(response: TokenResponseDto): UserSession {
+    override suspend fun recordActivity() {
+        sessionManager.recordActivity()
+    }
+
+    override suspend fun endSessionIfInactive(): Boolean {
+        val signedIn = sessionManager.session.first() != null
+        if (!signedIn || !sessionManager.isInactiveTooLong()) {
+            return false
+        }
+        println("[auth] the session sat idle too long, signing out")
+        logout()
+        return true
+    }
+
+    private suspend fun storeSession(
+        response: TokenResponseDto,
+        keepSignedIn: Boolean = false
+    ): UserSession {
         val session = UserSession(
             userId = response.userId,
             displayName = response.displayName,
@@ -73,7 +95,7 @@ class AuthRepositoryImpl @Inject constructor(
             accessToken = response.accessToken,
             refreshToken = response.refreshToken
         )
-        sessionManager.save(session)
+        sessionManager.save(session, keepSignedIn)
         return session
     }
 

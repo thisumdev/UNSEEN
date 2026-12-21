@@ -8,6 +8,7 @@
     <string name="login_subtitle">Log in to discover and document untouched Sri Lankan sanctuaries.</string>
     <string name="login_action">Log In</string>
     <string name="login_no_account">Don\'t have an account?</string>
+    <string name="login_keep_signed_in">Keep me signed in on this device</string>
 
     <!-- Register screen -->
     <string name="register_title">Create Account</string>
@@ -312,6 +313,12 @@
     <string name="no_network_title">No Internet Connection</string>
     <string name="no_network_message">Please check your internet connection and try again.</string>
     <string name="no_network_pill">Sync paused</string>
+
+    <!-- Session Expired screen -->
+    <string name="session_expired_title">Session Expired</string>
+    <string name="session_expired_message">You were away for a while, so we signed you out to keep your account safe. Log in again to carry on.</string>
+    <string name="session_expired_pill">Signed out</string>
+    <string name="session_expired_action">Log In</string>
 
     <!-- Offline sync -->
     <string name="state_pending_sync">Waiting to sync</string>

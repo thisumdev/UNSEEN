@@ -12,9 +12,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -22,7 +22,7 @@ import javax.inject.Inject
 // so nothing is drawn for that first moment and the user never sees Login flash past.
 @HiltViewModel
 class MainViewModel @Inject constructor(
-    authRepository: AuthRepository,
+    private val authRepository: AuthRepository,
     profileRepository: ProfileRepository,
     private val connectivityObserver: ConnectivityObserver
 ) : ViewModel() {
@@ -52,17 +52,48 @@ class MainViewModel @Inject constructor(
         _isOnline.value = online
     }
 
-    val startDestination: StateFlow<String?> = authRepository.session
-        // Only the first value matters: a NavHost reads its start destination once.
-        .take(1)
-        .map { session ->
-            val destination = when (session?.role) {
-                UserRole.ADMIN -> UnseenDestinations.ADMIN_GRAPH
-                UserRole.USER -> UnseenDestinations.MEMBER_GRAPH
-                null -> UnseenDestinations.LOGIN
-            }
-            println("[app] opening at $destination")
-            destination
+    // Raised when the app comes back to a session that went stale while it was away.
+    private val _sessionExpired = MutableStateFlow(false)
+    val sessionExpired: StateFlow<Boolean> = _sessionExpired.asStateFlow()
+
+    // The cold start is already covered by startDestination, so that first call is skipped here.
+    private var firstResume = true
+
+    /** Called when the app comes to the foreground: a session idle too long ends here. */
+    fun onAppResumed() {
+        if (firstResume) {
+            firstResume = false
+            return
         }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+        viewModelScope.launch {
+            if (authRepository.endSessionIfInactive()) {
+                println("[app] the stored session expired while the app was away")
+                _sessionExpired.value = true
+            }
+        }
+    }
+
+    /** Called when the app leaves the foreground, so the idle clock starts from this moment. */
+    fun onAppPaused() {
+        viewModelScope.launch { authRepository.recordActivity() }
+    }
+
+    /** The Session Expired screen is now open, so the flag must not fire the navigation again. */
+    fun onSessionExpiryHandled() {
+        _sessionExpired.value = false
+    }
+
+    val startDestination: StateFlow<String?> = flow {
+        // Checked before the session is read, so a stale token never opens the app.
+        val expired = authRepository.endSessionIfInactive()
+        val session = authRepository.session.first()
+        val destination = when {
+            expired -> UnseenDestinations.SESSION_EXPIRED
+            session?.role == UserRole.ADMIN -> UnseenDestinations.ADMIN_GRAPH
+            session?.role == UserRole.USER -> UnseenDestinations.MEMBER_GRAPH
+            else -> UnseenDestinations.LOGIN
+        }
+        println("[app] opening at $destination")
+        emit(destination)
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 }
