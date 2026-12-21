@@ -378,7 +378,10 @@ private fun CoverArea(place: Place, onOpenGallery: (String) -> Unit) {
                 .padding(Dimens.SpaceMedium),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            HeroPill(place.category)
+            // A place can carry up to three categories, so each gets its own pill.
+            Row(horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceExtraSmall)) {
+                place.categories.forEach { category -> HeroPill(category) }
+            }
             Spacer(Modifier.weight(1f))
             // The design sets the province apart in the gold accent.
             HeroPill(

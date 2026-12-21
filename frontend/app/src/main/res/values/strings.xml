@@ -16,6 +16,7 @@
     <string name="register_action">Create Account</string>
     <string name="register_have_account">Already have an account?</string>
     <string name="register_terms">I agree to the Community Conservation Guidelines and Terms</string>
+    <string name="register_terms_action">Read them</string>
 
     <!-- Form fields -->
     <string name="field_full_name">Full Name</string>
@@ -90,10 +91,17 @@
     <string name="filter_province_label">Province</string>
     <string name="filter_category_label">Category</string>
     <string name="filter_all_provinces">All provinces</string>
+    <string name="filter_all_categories">All categories</string>
     <string name="filter_clear">Clear Filters</string>
     <string name="filter_apply">Apply Filter</string>
     <string name="filter_no_matches">No places match these filters.</string>
     <string name="filter_result_count">Showing %1$d places</string>
+    <string name="filter_open_sheet">Filters</string>
+    <string name="filter_open_sheet_count">Filters (%1$d)</string>
+    <string name="filter_sheet_title">Narrow the list</string>
+    <string name="filter_pick_up_to_three">Pick up to 3</string>
+    <string name="filter_limit_reached">You can pick 3 at most.</string>
+    <string name="action_remove">Remove</string>
 
     <!-- Place Details screen -->
     <string name="details_title">Place Details</string>
@@ -131,7 +139,7 @@
     <string name="create_hint_title">Diyaluma Upper Cascades</string>
     <string name="create_hint_location">Badulla District, Koslanda - Poonagala Road</string>
     <string name="create_hint_description">Tell the story of this place</string>
-    <string name="create_pick_category">Choose a category</string>
+    <string name="create_pick_category">Choose up to 3 categories</string>
     <string name="create_pick_province">Choose a province</string>
     <string name="create_add_photo">Add</string>
     <string name="create_remove_photo">Remove this photo</string>
@@ -143,7 +151,8 @@
     <!-- Create / Edit validation -->
     <string name="error_title_length">The title needs between 3 and 120 characters</string>
     <string name="error_province_required">Please choose a province</string>
-    <string name="error_category_required">Please choose a category</string>
+    <string name="error_category_required">Please choose at least one category</string>
+    <string name="error_category_limit">A place can have at most 3 categories</string>
     <string name="error_location_length">The location needs between 3 and 200 characters</string>
     <string name="error_description_length">The description needs between 10 and 2000 characters</string>
     <string name="error_photo_limit">A place can have at most 5 photos</string>
@@ -235,6 +244,9 @@
     <string name="settings_sync_done">All changes are synced</string>
     <string name="settings_sync_waiting">%1$d changes waiting to sync</string>
     <string name="settings_log_out">Log Out</string>
+    <string name="settings_legal">Guidelines &amp; Terms</string>
+    <string name="settings_legal_value">Community rules, privacy and terms</string>
+    <string name="settings_view">View</string>
 
     <!-- Report Post screen -->
     <string name="report_title">Report Post</string>
@@ -322,4 +334,20 @@
 
     <!-- Offline sync -->
     <string name="state_pending_sync">Waiting to sync</string>
+
+    <!-- Guidelines, Privacy and Terms screen -->
+    <string name="legal_title">Guidelines &amp; Terms</string>
+    <string name="legal_eyebrow">Before you post</string>
+    <string name="legal_heading">Community Conservation Guidelines</string>
+    <string name="legal_subtitle">How we protect Sri Lanka\'s hidden places, and how we handle your account</string>
+    <string name="legal_updated">Last updated 21 December 2026</string>
+
+    <string name="legal_guidelines_title">Community Conservation Guidelines</string>
+    <string name="legal_guidelines_body">UNSEEN exists to document Sri Lanka\'s quieter places without spoiling them. Everyone who posts here agrees to the following.\n\n1. Protect the place first. Leave nothing behind, take nothing away, and never move, mark, carve or damage rock, ruins, plants or wildlife to get a photograph. If visiting a place would harm it, write about it instead of leading people to it.\n\n2. Be careful with exact locations. The location field is there to help other members find a place respectfully, not to expose a fragile site. For nesting grounds, caves, unprotected ruins, private land or anywhere that could be looted or overrun, give the district or the nearest town rather than precise directions.\n\n3. Respect access and permission. Do not post places you reached by trespassing, by entering a closed archaeological or forest reserve, or by ignoring a local authority, a landowner or an entry fee. If a place needs a permit, say so in the description.\n\n4. Respect the people who live there. Many of these places sit beside homes, temples, farms and burial grounds. Ask before photographing people, follow the customs of religious sites, and do not post anything that makes a community a tourist attraction against its will.\n\n5. Post honestly. Describe what you actually saw, use your own photographs, and keep the province and category accurate so the filters stay useful. Do not post places that do not exist, photographs taken by someone else, or anything advertising a business, tour or rental.\n\n6. Keep it safe to read. No harassment, hate, threats, sexual content, graphic violence, or anything involving children or private individuals who have not agreed to appear. Keep comments civil even when you disagree.\n\n7. Help us keep the standard. If a post breaks these guidelines, report it instead of arguing in the comments. Our admins read every report and may remove a post or suspend an account.</string>
+
+    <string name="legal_privacy_title">Privacy Policy</string>
+    <string name="legal_privacy_body">What we collect. When you create an account we store your name, your email address and an encrypted form of your password. If you add a profile photo or a short bio, we store those too. When you post a place we store its title, province, categories, location text, description and photographs, together with your likes, saved places, comments and reports.\n\nWhy we collect it. Your name and email identify your account and let you sign back in. Your posts and photographs are the content of the app, so they are shown to other members. Likes, saved places and comments are stored so your feed and your saved list stay the same on every device. Reports are stored so our admins can review a post.\n\nWhat is public. Anything you post - the place, its photographs, its description and the name on your profile - can be seen by every signed-in member of UNSEEN. Your email address and your password are never shown to other members. Please do not put a phone number, an address or anything else private into a post or a comment.\n\nWhere it is kept. Your account and your posts are stored on our hosted database and file storage. Your phone also keeps a copy of the feed, your saved places and your profile so the app still works without internet, and that copy is removed when you log out.\n\nHow long we keep it. We keep your account and your posts until you ask us to remove them. A post you delete is removed from the feed straight away. Reports are kept after a review so the same post is not flagged twice.\n\nWhat you can ask for. You can edit your name and your posts at any time from the app, and you can ask us to delete your account and everything in it by writing to the project team. We do not sell your data and we do not pass it to advertisers.\n\nChildren. UNSEEN is not intended for anyone under 13, and we do not knowingly keep an account for a child under 13.</string>
+
+    <string name="legal_terms_title">Terms of Use</string>
+    <string name="legal_terms_body">Your account. You are responsible for what happens under your account, so keep your password to yourself and tell us if you think someone else has it. One person, one account. Give us a real name and a real email address when you sign up.\n\nYour content stays yours. You keep the rights to the photographs and the writing you post. By posting, you give UNSEEN permission to store and display them inside the app so other members can see them, and you confirm that the photographs are yours to share and that nothing in the post belongs to someone else.\n\nWhat we may remove. We may hide, edit or delete a post, a comment or a whole account that breaks the Community Conservation Guidelines, is reported by members and found to be in breach, puts a protected place at risk, or is unlawful. For a serious or repeated breach the account is suspended, and we are not obliged to warn you first.\n\nNo guarantee. Posts are written by members, not by us. We do not check that a route, a condition, an access permission or a travel time is correct or current. Visiting any place you read about here is your own decision and your own risk, so check locally, go prepared, and do not rely on this app for safety information.\n\nThe app itself. UNSEEN is a university project offered as it is. Features may change, the service may be unavailable, and posts may be lost through technical failure. We are not liable for any loss, injury or damage that follows from using the app or from visiting a place found through it.\n\nChanges. If these terms or the guidelines change in a way that matters, the updated version appears on this screen with a new date, and continuing to use the app means you accept it.\n\nEnding your use. You may stop using UNSEEN and ask for your account to be deleted at any time. We may close an account that breaks these terms.</string>
 </resources>

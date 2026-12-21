@@ -40,6 +40,7 @@ import com.unseen.app.core.domain.model.Province
 import com.unseen.app.feature.place.CreateEditDialog
 import com.unseen.app.feature.place.CreateEditUiState
 import com.unseen.app.ui.components.AppButton
+import com.unseen.app.ui.components.AppChip
 import com.unseen.app.ui.components.AppDropdownField
 import com.unseen.app.ui.components.AppTextField
 import com.unseen.app.ui.components.AppTopBar
@@ -55,6 +56,7 @@ fun CreateEditPlaceScreen(
     onTitleChange: (String) -> Unit,
     onProvinceSelected: (Province) -> Unit,
     onCategorySelected: (PlaceCategory) -> Unit,
+    onRemoveCategory: (PlaceCategory) -> Unit,
     onLocationChange: (String) -> Unit,
     onDescriptionChange: (String) -> Unit,
     onAddPhotos: () -> Unit,
@@ -145,12 +147,27 @@ fun CreateEditPlaceScreen(
             Spacer(Modifier.height(Dimens.SpaceMedium))
             AppDropdownField(
                 label = stringResource(R.string.create_field_category),
-                selectedText = uiState.category?.apiName
-                    ?: stringResource(R.string.create_pick_category),
+                selectedText = if (uiState.categories.isEmpty()) {
+                    stringResource(R.string.create_pick_category)
+                } else {
+                    uiState.categories.joinToString { it.apiName }
+                },
                 options = PlaceCategory.entries.map { it.apiName },
                 onSelect = { index -> onCategorySelected(PlaceCategory.entries[index]) },
                 error = uiState.categoryError?.let { stringResource(it) }
             )
+            // The chosen categories sit under the picker so they can be dropped one by one.
+            if (uiState.categories.isNotEmpty()) {
+                Spacer(Modifier.height(Dimens.SpaceSmall))
+                Row(horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSmall)) {
+                    uiState.categories.forEach { category ->
+                        AppChip(
+                            text = category.apiName,
+                            onRemove = { onRemoveCategory(category) }
+                        )
+                    }
+                }
+            }
 
             Spacer(Modifier.height(Dimens.SpaceMedium))
             AppDropdownField(

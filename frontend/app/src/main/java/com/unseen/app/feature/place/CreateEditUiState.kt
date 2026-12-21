@@ -14,7 +14,8 @@ data class CreateEditUiState(
     val isEditing: Boolean = false,
     val title: String = "",
     val province: Province? = null,
-    val category: PlaceCategory? = null,
+    // One province per place, but up to three categories.
+    val categories: List<PlaceCategory> = emptyList(),
     val exactLocation: String = "",
     val description: String = "",
     val existingPhotoUrls: List<String> = emptyList(),

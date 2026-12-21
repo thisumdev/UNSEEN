@@ -54,7 +54,9 @@ class CreateEditViewModel @Inject constructor(
                     isLoading = false,
                     title = place.title,
                     province = Province.entries.firstOrNull { entry -> entry.apiName == place.province },
-                    category = PlaceCategory.entries.firstOrNull { entry -> entry.apiName == place.category },
+                    categories = place.categories.mapNotNull { name ->
+                        PlaceCategory.entries.firstOrNull { entry -> entry.apiName == name }
+                    },
                     exactLocation = place.exactLocation,
                     description = place.description,
                     existingPhotoUrls = place.photoUrls
@@ -71,8 +73,27 @@ class CreateEditViewModel @Inject constructor(
         _uiState.update { it.copy(province = province, provinceError = null, hasChanges = true) }
     }
 
+    // Picking the same category again removes it, and the fourth one is refused: the backend
+    // keeps all of them in one short text field.
     fun onCategorySelected(category: PlaceCategory) {
-        _uiState.update { it.copy(category = category, categoryError = null, hasChanges = true) }
+        val current = _uiState.value.categories
+        when {
+            current.contains(category) ->
+                _uiState.update { it.copy(categories = current - category, hasChanges = true) }
+
+            current.size >= MAX_CATEGORIES -> {
+                println("[create] category limit reached, ignoring $category")
+                _uiState.update { it.copy(categoryError = R.string.error_category_limit) }
+            }
+
+            else -> _uiState.update {
+                it.copy(categories = current + category, categoryError = null, hasChanges = true)
+            }
+        }
+    }
+
+    fun onRemoveCategory(category: PlaceCategory) {
+        _uiState.update { it.copy(categories = it.categories - category, hasChanges = true) }
     }
 
     fun onLocationChange(value: String) {
@@ -125,7 +146,7 @@ class CreateEditViewModel @Inject constructor(
         val state = _uiState.value
         val titleError = if (state.title.trim().length !in 3..120) R.string.error_title_length else null
         val provinceError = if (state.province == null) R.string.error_province_required else null
-        val categoryError = if (state.category == null) R.string.error_category_required else null
+        val categoryError = if (state.categories.isEmpty()) R.string.error_category_required else null
         val locationError =
             if (state.exactLocation.trim().length !in 3..200) R.string.error_location_length else null
         val descriptionError =
@@ -155,13 +176,14 @@ class CreateEditViewModel @Inject constructor(
     fun onConfirmSave() {
         val state = _uiState.value
         val province = state.province ?: return
-        val category = state.category ?: return
+        if (state.categories.isEmpty()) return
 
         val form = PlaceForm(
             title = state.title,
             province = province.apiName,
             exactLocation = state.exactLocation,
-            category = category.apiName,
+            // The API takes one short text, so the chosen categories go in comma separated.
+            category = state.categories.joinToString(", ") { it.apiName },
             description = state.description
         )
 
@@ -216,5 +238,8 @@ class CreateEditViewModel @Inject constructor(
     private companion object {
         // The backend refuses more than this, so the form stops the user earlier.
         const val MAX_PHOTOS = 5
+
+        // Three category names joined with commas still fit the backend's 40 character field.
+        const val MAX_CATEGORIES = 3
     }
 }

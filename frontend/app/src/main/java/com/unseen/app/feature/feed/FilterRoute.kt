@@ -20,6 +20,8 @@ fun FilterRoute(
         onOpenPlace = onOpenPlace,
         onProvinceSelected = viewModel::onProvinceSelected,
         onCategorySelected = viewModel::onCategorySelected,
+        onRemoveProvince = viewModel::onRemoveProvince,
+        onRemoveCategory = viewModel::onRemoveCategory,
         onApply = viewModel::onApply,
         onClear = viewModel::onClear,
         onToggleSave = viewModel::onToggleSave,

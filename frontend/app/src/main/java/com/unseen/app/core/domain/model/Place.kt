@@ -19,7 +19,12 @@ data class Place(
     val updatedAt: String,
     // True while a like or bookmark on this place is still waiting in the outbox.
     val hasPendingChange: Boolean = false
-)
+) {
+    // The backend keeps one short text per place, so up to three categories are stored in it
+    // comma separated. An older post with a single category simply splits into one item.
+    val categories: List<String>
+        get() = category.split(",").map { it.trim() }.filter { it.isNotEmpty() }
+}
 
 // What the Create / Edit Place form sends. Photos travel separately because they are uploaded files.
 data class PlaceForm(

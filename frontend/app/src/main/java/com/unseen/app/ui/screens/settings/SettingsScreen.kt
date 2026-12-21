@@ -51,6 +51,7 @@ import com.unseen.app.ui.theme.Dimens
 fun SettingsScreen(
     uiState: SettingsUiState,
     onBack: () -> Unit,
+    onOpenLegal: () -> Unit,
     onThemeSelected: (String) -> Unit,
     onEditNameClicked: () -> Unit,
     onEditedNameChange: (String) -> Unit,
@@ -154,6 +155,13 @@ fun SettingsScreen(
                         } else {
                             stringResource(R.string.settings_sync_waiting, uiState.pendingCount)
                         }
+                    )
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outline)
+                    DetailRow(
+                        label = stringResource(R.string.settings_legal),
+                        value = stringResource(R.string.settings_legal_value),
+                        action = stringResource(R.string.settings_view),
+                        onClick = onOpenLegal
                     )
                 }
             }

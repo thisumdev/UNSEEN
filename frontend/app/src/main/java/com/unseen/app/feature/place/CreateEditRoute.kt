@@ -49,6 +49,7 @@ fun CreateEditRoute(
         onTitleChange = viewModel::onTitleChange,
         onProvinceSelected = viewModel::onProvinceSelected,
         onCategorySelected = viewModel::onCategorySelected,
+        onRemoveCategory = viewModel::onRemoveCategory,
         onLocationChange = viewModel::onLocationChange,
         onDescriptionChange = viewModel::onDescriptionChange,
         onAddPhotos = {

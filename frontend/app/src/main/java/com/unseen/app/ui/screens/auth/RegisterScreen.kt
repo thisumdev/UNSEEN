@@ -1,5 +1,6 @@
 package com.unseen.app.ui.screens.auth
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -41,6 +42,7 @@ fun RegisterScreen(
     onConfirmPasswordChange: (String) -> Unit,
     onTogglePasswordVisibility: () -> Unit,
     onTermsChange: (Boolean) -> Unit,
+    onOpenLegal: () -> Unit,
     onSubmit: () -> Unit,
     onGoToLogin: () -> Unit,
     modifier: Modifier = Modifier
@@ -122,11 +124,21 @@ fun RegisterScreen(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Checkbox(checked = uiState.acceptedTerms, onCheckedChange = onTermsChange)
-            Text(
-                text = stringResource(R.string.register_terms),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(R.string.register_terms),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                // The user has to be able to read what they are ticking, so this opens the
+                // guidelines, the privacy policy and the terms.
+                Text(
+                    text = stringResource(R.string.register_terms_action),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.clickable(onClick = onOpenLegal)
+                )
+            }
         }
         if (uiState.termsError != null) {
             Text(
@@ -182,6 +194,7 @@ private fun RegisterScreenPreview() {
                 onConfirmPasswordChange = {},
                 onTogglePasswordVisibility = {},
                 onTermsChange = {},
+                onOpenLegal = {},
                 onSubmit = {},
                 onGoToLogin = {}
             )

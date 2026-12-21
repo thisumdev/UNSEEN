@@ -1,5 +1,7 @@
 package com.unseen.app.ui.components
 
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -10,8 +12,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.unseen.app.R
 import com.unseen.app.ui.theme.Dimens
@@ -24,7 +28,10 @@ fun AppChip(
     modifier: Modifier = Modifier,
     // Reported counts and flagged members use the error tint instead of the plain one.
     container: androidx.compose.ui.graphics.Color? = null,
-    content: androidx.compose.ui.graphics.Color? = null
+    content: androidx.compose.ui.graphics.Color? = null,
+    // Only the filter sheet and the create form pass this; it draws the small cross that
+    // drops the pick again.
+    onRemove: (() -> Unit)? = null
 ) {
     Surface(
         modifier = modifier,
@@ -32,14 +39,25 @@ fun AppChip(
         color = container ?: MaterialTheme.colorScheme.surfaceVariant,
         contentColor = content ?: MaterialTheme.colorScheme.onSurfaceVariant
     ) {
-        Text(
-            text = text,
-            style = MaterialTheme.typography.labelMedium,
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.padding(
                 horizontal = Dimens.SpaceMedium,
                 vertical = Dimens.SpaceExtraSmall
             )
-        )
+        ) {
+            Text(text = text, style = MaterialTheme.typography.labelMedium)
+            if (onRemove != null) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_close),
+                    contentDescription = stringResource(R.string.action_remove),
+                    modifier = Modifier
+                        .padding(start = Dimens.SpaceExtraSmall)
+                        .size(16.dp)
+                        .clickable(onClick = onRemove)
+                )
+            }
+        }
     }
 }
 

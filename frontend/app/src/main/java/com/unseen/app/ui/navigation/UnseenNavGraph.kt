@@ -48,6 +48,7 @@ import com.unseen.app.ui.components.MemberBottomBar
 import com.unseen.app.ui.components.isAdminTab
 import com.unseen.app.ui.components.isMemberTab
 import com.unseen.app.ui.screens.auth.SessionExpiredScreen
+import com.unseen.app.ui.screens.legal.LegalScreen
 import com.unseen.app.ui.screens.splash.SplashScreen
 import kotlinx.coroutines.delay
 
@@ -138,8 +139,13 @@ fun UnseenNavGraph(
             composable(UnseenDestinations.REGISTER) {
                 RegisterRoute(
                     onSignedIn = { role -> navController.openAreaFor(role) },
-                    onGoToLogin = { navController.popBackStack() }
+                    onGoToLogin = { navController.popBackStack() },
+                    onOpenLegal = { navController.navigate(UnseenDestinations.LEGAL) }
                 )
+            }
+
+            composable(UnseenDestinations.LEGAL) {
+                LegalScreen(onBack = { navController.popBackStack() })
             }
 
             composable(UnseenDestinations.SESSION_EXPIRED) {
@@ -285,6 +291,7 @@ private fun NavGraphBuilder.memberGraph(navController: NavHostController) {
         composable(UnseenDestinations.SETTINGS) {
             SettingsRoute(
                 onBack = { navController.popBackStack() },
+                onOpenLegal = { navController.navigate(UnseenDestinations.LEGAL) },
                 // Logging out must leave nothing behind, so the whole back stack goes.
                 onLoggedOut = {
                     navController.navigate(UnseenDestinations.LOGIN) {
