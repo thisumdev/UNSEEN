@@ -6,6 +6,7 @@ import com.unseen.app.R
 import com.unseen.app.core.domain.model.Place
 import com.unseen.app.core.domain.repository.PlaceRepository
 import com.unseen.app.core.domain.repository.SavedRepository
+import com.unseen.app.core.session.ConnectivityObserver
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -18,7 +19,8 @@ import javax.inject.Inject
 @HiltViewModel
 class FeedViewModel @Inject constructor(
     private val placeRepository: PlaceRepository,
-    private val savedRepository: SavedRepository
+    private val savedRepository: SavedRepository,
+    private val connectivityObserver: ConnectivityObserver
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(FeedUiState())
@@ -26,7 +28,25 @@ class FeedViewModel @Inject constructor(
 
     init {
         observeCachedPlaces()
+        observeConnection()
         refresh()
+    }
+
+    // When the connection comes back the feed pulls fresh places on its own, so the member
+    // does not have to pull to refresh after browsing offline.
+    private fun observeConnection() {
+        viewModelScope.launch {
+            var wasOffline = !connectivityObserver.isOnline()
+            connectivityObserver.online
+                .catch { error -> println("[feed] could not watch the connection: $error") }
+                .collect { online ->
+                    if (online && wasOffline) {
+                        println("[feed] connection returned, reloading the feed")
+                        refresh()
+                    }
+                    wasOffline = !online
+                }
+        }
     }
 
     // Room first: whatever was cached appears straight away, with no wait for the network.

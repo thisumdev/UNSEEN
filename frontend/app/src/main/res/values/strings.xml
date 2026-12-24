@@ -325,6 +325,9 @@
     <string name="no_network_title">No Internet Connection</string>
     <string name="no_network_message">Please check your internet connection and try again.</string>
     <string name="no_network_pill">Sync paused</string>
+    <string name="action_browse_offline">Browse offline</string>
+    <string name="no_network_offline_hint">Places you already loaded are still here to read.</string>
+    <string name="state_back_online">Connection is back — refreshing…</string>
 
     <!-- Session Expired screen -->
     <string name="session_expired_title">Session Expired</string>

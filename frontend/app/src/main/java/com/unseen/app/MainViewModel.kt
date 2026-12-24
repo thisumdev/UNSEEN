@@ -14,9 +14,13 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+
+// How long the "connection is back" banner stays up before it gets out of the way.
+private const val BACK_ONLINE_BANNER_MS = 2500L
 
 // Decides which screen the app opens on. Null means the stored session has not been read yet,
 // so nothing is drawn for that first moment and the user never sees Login flash past.
@@ -36,20 +40,59 @@ class MainViewModel @Inject constructor(
     private val _isOnline = MutableStateFlow(true)
     val isOnline: StateFlow<Boolean> = _isOnline.asStateFlow()
 
+    // Set when the member chooses Browse offline, so the No Network screen steps aside
+    // and the cached Room data underneath becomes readable.
+    private val _browsingOffline = MutableStateFlow(false)
+    val browsingOffline: StateFlow<Boolean> = _browsingOffline.asStateFlow()
+
+    // True for a couple of seconds right after the connection returns, for the banner.
+    private val _backOnline = MutableStateFlow(false)
+    val backOnline: StateFlow<Boolean> = _backOnline.asStateFlow()
+
     init {
         viewModelScope.launch {
             connectivityObserver.online.collect { online ->
                 println("[app] connection is now ${if (online) "up" else "down"}")
+                val wasOffline = !_isOnline.value
                 _isOnline.value = online
+                if (online && wasOffline) {
+                    onConnectionReturned()
+                } else if (!online) {
+                    // A fresh drop shows the No Network screen again, even after Browse offline.
+                    _browsingOffline.value = false
+                }
             }
         }
+    }
+
+    // Clears the offline browsing choice and flashes the banner while the screens reload.
+    private suspend fun onConnectionReturned() {
+        println("[app] connection returned, screens can reload")
+        _browsingOffline.value = false
+        _backOnline.value = true
+        try {
+            delay(BACK_ONLINE_BANNER_MS)
+        } catch (error: Exception) {
+            println("[app] back online banner ended early: $error")
+        }
+        _backOnline.value = false
+    }
+
+    /** Browse offline on the No Network screen: hide it and show whatever Room has. */
+    fun onBrowseOffline() {
+        println("[app] browsing the cached data offline")
+        _browsingOffline.value = true
     }
 
     /** Try Again on the No Network screen: ask the system once more. */
     fun recheckConnection() {
         val online = connectivityObserver.isOnline()
         println("[app] rechecked the connection: $online")
+        val wasOffline = !_isOnline.value
         _isOnline.value = online
+        if (online && wasOffline) {
+            viewModelScope.launch { onConnectionReturned() }
+        }
     }
 
     // Raised when the app comes back to a session that went stale while it was away.

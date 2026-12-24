@@ -14,6 +14,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -27,11 +28,12 @@ import com.unseen.app.R
 import com.unseen.app.ui.components.AppButton
 import com.unseen.app.ui.theme.Dimens
 
-// Screen 14. It is only reached when there is no internet and nothing cached to show,
-// so it has no ViewModel of its own: Try Again just sends the user back to retry.
+// Screen 14. It has no ViewModel of its own: Try Again rechecks the connection and
+// Browse offline steps aside so the member can read what Room already cached.
 @Composable
 fun NoNetworkScreen(
     onTryAgain: () -> Unit,
+    onBrowseOffline: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -64,11 +66,24 @@ fun NoNetworkScreen(
             StatusPill()
         }
 
-        AppButton(
-            text = stringResource(R.string.action_try_again),
-            onClick = onTryAgain,
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier.padding(bottom = Dimens.SpaceLarge)
-        )
+        ) {
+            AppButton(
+                text = stringResource(R.string.action_try_again),
+                onClick = onTryAgain
+            )
+            TextButton(onClick = onBrowseOffline) {
+                Text(stringResource(R.string.action_browse_offline))
+            }
+            Text(
+                text = stringResource(R.string.no_network_offline_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center
+            )
+        }
     }
 }
 
