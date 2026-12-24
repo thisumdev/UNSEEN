@@ -15,7 +15,17 @@ interface AuthRepository {
         bio: String?
     ): Result<UserSession>
 
-    suspend fun login(email: String, password: String): Result<UserSession>
+    suspend fun login(
+        email: String,
+        password: String,
+        keepSignedIn: Boolean = false
+    ): Result<UserSession>
 
     suspend fun logout()
+
+    /** Notes that the app was just in use, so the inactivity clock starts again from now. */
+    suspend fun recordActivity()
+
+    /** Logs a stale session out and reports it, so the app can show the Session Expired screen. */
+    suspend fun endSessionIfInactive(): Boolean
 }

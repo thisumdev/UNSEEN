@@ -3,25 +3,36 @@ package com.unseen.app.ui.screens.saved
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import com.unseen.app.R
 import com.unseen.app.core.domain.model.Place
 import com.unseen.app.feature.saved.SavedUiState
 import com.unseen.app.ui.components.AppTopBar
-import com.unseen.app.ui.components.ListHeader
 import com.unseen.app.ui.components.EmptyState
 import com.unseen.app.ui.components.ErrorState
 import com.unseen.app.ui.components.LoadingState
@@ -69,12 +80,7 @@ fun SavedPlacesScreen(
                 OfflineBanner()
             }
 
-            ListHeader(
-                title = stringResource(R.string.saved_title),
-                subtitle = stringResource(R.string.saved_offline_note),
-                countLabel = stringResource(R.string.saved_count, uiState.places.size),
-                subtitleIcon = R.drawable.ic_bookmark
-            )
+            SavedHeader(count = uiState.places.size)
 
             when {
                 uiState.places.isEmpty() && uiState.isLoading -> LoadingState()
@@ -97,6 +103,46 @@ fun SavedPlacesScreen(
                     }
                 }
             }
+        }
+    }
+}
+
+// The top bar already says "Saved Places", so this header only carries the offline note with
+// the count pill under it.
+@Composable
+private fun SavedHeader(count: Int) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = Dimens.ScreenPadding, vertical = Dimens.SpaceSmall)
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceExtraSmall)
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.ic_bookmark),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(18.dp)
+            )
+            Text(
+                text = stringResource(R.string.saved_offline_note),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        Spacer(Modifier.height(Dimens.SpaceExtraSmall))
+        Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surfaceVariant) {
+            Text(
+                text = stringResource(R.string.saved_count, count),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(
+                    horizontal = Dimens.SpaceMedium,
+                    vertical = Dimens.SpaceExtraSmall
+                )
+            )
         }
     }
 }

@@ -9,8 +9,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -37,6 +40,7 @@ fun LoginScreen(
     onEmailChange: (String) -> Unit,
     onPasswordChange: (String) -> Unit,
     onTogglePasswordVisibility: () -> Unit,
+    onToggleKeepSignedIn: () -> Unit,
     onSubmit: () -> Unit,
     onGoToRegister: () -> Unit,
     modifier: Modifier = Modifier
@@ -114,6 +118,25 @@ fun LoginScreen(
                     error = uiState.passwordError?.let { stringResource(it) }
                 )
 
+                // Keeps the session alive until a manual log out; otherwise it expires when idle.
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable(onClick = onToggleKeepSignedIn),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSmall)
+                ) {
+                    Checkbox(
+                        checked = uiState.keepSignedIn,
+                        onCheckedChange = { onToggleKeepSignedIn() }
+                    )
+                    Text(
+                        text = stringResource(R.string.login_keep_signed_in),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+
                 if (uiState.errorMessage != null) {
                     Text(
                         text = uiState.errorMessage,
@@ -152,6 +175,7 @@ private fun LoginScreenPreview() {
                 onEmailChange = {},
                 onPasswordChange = {},
                 onTogglePasswordVisibility = {},
+                onToggleKeepSignedIn = {},
                 onSubmit = {},
                 onGoToRegister = {}
             )

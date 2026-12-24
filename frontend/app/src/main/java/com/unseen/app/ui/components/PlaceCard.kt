@@ -59,7 +59,8 @@ fun PlaceCard(
                     .padding(Dimens.SpaceSmall),
                 verticalAlignment = Alignment.Top
             ) {
-                OverlayBadge(place.category)
+                // Three badges would not fit over the cover photo, so the card shows the first.
+                OverlayBadge(place.categories.firstOrNull() ?: place.category)
                 Spacer(Modifier.weight(1f))
                 if (onToggleSave != null) {
                     BookmarkButton(isSaved = place.isSaved, onClick = onToggleSave)

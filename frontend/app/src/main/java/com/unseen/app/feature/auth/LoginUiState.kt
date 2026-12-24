@@ -9,6 +9,8 @@ data class LoginUiState(
     val email: String = "",
     val password: String = "",
     val passwordVisible: Boolean = false,
+    // Ticked means the session is kept until a manual log out; left clear it expires after idling.
+    val keepSignedIn: Boolean = false,
     val isLoading: Boolean = false,
     @param:StringRes val emailError: Int? = null,
     @param:StringRes val passwordError: Int? = null,

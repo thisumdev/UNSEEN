@@ -19,6 +19,7 @@ import com.unseen.app.ui.screens.auth.RegisterScreen
 fun RegisterRoute(
     onSignedIn: (UserRole) -> Unit,
     onGoToLogin: () -> Unit,
+    onOpenLegal: () -> Unit,
     viewModel: RegisterViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -59,6 +60,7 @@ fun RegisterRoute(
             onConfirmPasswordChange = viewModel::onConfirmPasswordChange,
             onTogglePasswordVisibility = viewModel::onTogglePasswordVisibility,
             onTermsChange = viewModel::onTermsChange,
+            onOpenLegal = onOpenLegal,
             onSubmit = viewModel::onContinue,
             onGoToLogin = onGoToLogin
         )

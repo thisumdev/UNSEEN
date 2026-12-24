@@ -27,35 +27,81 @@ class FilterViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(FilterUiState())
     val uiState: StateFlow<FilterUiState> = _uiState.asStateFlow()
 
-    // Applying a new filter starts a new Room query, so the old one has to be stopped first.
+    // Applying a new filter re-reads the cache, so the old collection has to be stopped first.
     private var placesJob: Job? = null
 
     init {
-        observeCachedPlaces(null, null)
+        observeCachedPlaces()
     }
 
-    fun onProvinceSelected(province: Province?) {
-        _uiState.update { it.copy(selectedProvince = province) }
+    // Picking the same province again removes it; the fourth one is refused with a message,
+    // because the API and the cache query only understand one value each.
+    fun onProvinceSelected(province: Province) {
+        val current = _uiState.value.selectedProvinces
+        when {
+            current.contains(province) ->
+                _uiState.update { it.copy(selectedProvinces = current - province) }
+
+            current.size >= MAX_PICKS -> {
+                println("[filter] province limit reached, ignoring $province")
+                _uiState.update { it.copy(message = R.string.filter_limit_reached) }
+            }
+
+            else -> _uiState.update { it.copy(selectedProvinces = current + province) }
+        }
     }
 
-    fun onCategorySelected(category: PlaceCategory?) {
-        _uiState.update { it.copy(selectedCategory = category) }
+    fun onCategorySelected(category: PlaceCategory) {
+        val current = _uiState.value.selectedCategories
+        when {
+            current.contains(category) ->
+                _uiState.update { it.copy(selectedCategories = current - category) }
+
+            current.size >= MAX_PICKS -> {
+                println("[filter] category limit reached, ignoring $category")
+                _uiState.update { it.copy(message = R.string.filter_limit_reached) }
+            }
+
+            else -> _uiState.update { it.copy(selectedCategories = current + category) }
+        }
+    }
+
+    fun onRemoveProvince(province: Province) {
+        _uiState.update { it.copy(selectedProvinces = it.selectedProvinces - province) }
+    }
+
+    fun onRemoveCategory(category: PlaceCategory) {
+        _uiState.update { it.copy(selectedCategories = it.selectedCategories - category) }
     }
 
     fun onApply() {
         val state = _uiState.value
-        val province = state.selectedProvince?.apiName
-        val category = state.selectedCategory?.apiName
-        println("[filter] applying province=$province category=$category")
-        observeCachedPlaces(province, category)
-        refresh(province, category)
+        println(
+            "[filter] applying provinces=${state.selectedProvinces.size} " +
+                "categories=${state.selectedCategories.size}"
+        )
+        _uiState.update {
+            it.copy(
+                appliedProvinces = it.selectedProvinces,
+                appliedCategories = it.selectedCategories
+            )
+        }
+        observeCachedPlaces()
+        refresh()
     }
 
     fun onClear() {
         println("[filter] filters cleared")
-        _uiState.update { it.copy(selectedProvince = null, selectedCategory = null) }
-        observeCachedPlaces(null, null)
-        refresh(null, null)
+        _uiState.update {
+            it.copy(
+                selectedProvinces = emptyList(),
+                selectedCategories = emptyList(),
+                appliedProvinces = emptyList(),
+                appliedCategories = emptyList()
+            )
+        }
+        observeCachedPlaces()
+        refresh()
     }
 
     fun onToggleSave(place: Place) {
@@ -81,28 +127,43 @@ class FilterViewModel @Inject constructor(
     }
 
     fun onRetry() {
-        val state = _uiState.value
-        refresh(state.selectedProvince?.apiName, state.selectedCategory?.apiName)
+        refresh()
     }
 
-    private fun observeCachedPlaces(province: String?, category: String?) {
+    // The whole cache is read and narrowed here, because the Room query takes only one province
+    // and one category and the user may now pick three of each.
+    private fun observeCachedPlaces() {
         placesJob?.cancel()
         placesJob = viewModelScope.launch {
-            placeRepository.observePlaces(province, category)
+            placeRepository.observePlaces(null, null)
                 .catch { error ->
                     println("[filter] could not read the cached places: $error")
                     _uiState.update { it.copy(isLoading = false) }
                 }
                 .collect { places ->
-                    _uiState.update { it.copy(places = places) }
+                    _uiState.update { it.copy(places = matching(places, it)) }
                 }
         }
     }
 
-    private fun refresh(province: String?, category: String?) {
+    private fun matching(places: List<Place>, state: FilterUiState): List<Place> {
+        val provinces = state.appliedProvinces.map { it.apiName }
+        val categories = state.appliedCategories.map { it.apiName }
+
+        return places.filter { place ->
+            val provinceOk = provinces.isEmpty() || place.province in provinces
+            // A place can carry up to three categories, so one match is enough.
+            val categoryOk = categories.isEmpty() || place.categories.any { it in categories }
+            provinceOk && categoryOk
+        }
+    }
+
+    // Nothing is passed to the server any more: a filtered refresh would only bring back part of
+    // the feed, and the narrowing now happens on the phone.
+    private fun refresh() {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
-            val result = placeRepository.refreshPlaces(province, category)
+            val result = placeRepository.refreshPlaces(null, null)
             result.fold(
                 onSuccess = { _uiState.update { it.copy(isLoading = false) } },
                 onFailure = { error ->
@@ -111,5 +172,10 @@ class FilterViewModel @Inject constructor(
                 }
             )
         }
+    }
+
+    private companion object {
+        // The spec allows three provinces and three categories in one filter.
+        const val MAX_PICKS = 3
     }
 }

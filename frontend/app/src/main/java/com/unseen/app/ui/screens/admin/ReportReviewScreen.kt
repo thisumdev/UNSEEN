@@ -143,7 +143,7 @@ private fun ReviewBody(
 
         Row(horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSmall)) {
             AppChip(place.province)
-            AppChip(place.category)
+            place.categories.forEach { category -> AppChip(category) }
         }
 
         Text(

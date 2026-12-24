@@ -10,6 +10,7 @@ import com.unseen.app.ui.screens.settings.SettingsScreen
 @Composable
 fun SettingsRoute(
     onBack: () -> Unit,
+    onOpenLegal: () -> Unit,
     onLoggedOut: () -> Unit,
     viewModel: SettingsViewModel = hiltViewModel()
 ) {
@@ -22,6 +23,7 @@ fun SettingsRoute(
     SettingsScreen(
         uiState = uiState,
         onBack = onBack,
+        onOpenLegal = onOpenLegal,
         onThemeSelected = viewModel::onThemeSelected,
         onEditNameClicked = viewModel::onEditNameClicked,
         onEditedNameChange = viewModel::onEditedNameChange,

@@ -47,6 +47,8 @@ import com.unseen.app.ui.components.ConfirmDialog
 import com.unseen.app.ui.components.MemberBottomBar
 import com.unseen.app.ui.components.isAdminTab
 import com.unseen.app.ui.components.isMemberTab
+import com.unseen.app.ui.screens.auth.SessionExpiredScreen
+import com.unseen.app.ui.screens.legal.LegalScreen
 import com.unseen.app.ui.screens.splash.SplashScreen
 import kotlinx.coroutines.delay
 
@@ -57,6 +59,9 @@ private const val SPLASH_MILLIS = 4000L
 fun UnseenNavGraph(
     // Null until the stored session has been read; the splash screen waits for it.
     startDestination: String?,
+    // True once a session the app was already using has gone stale while it sat in the background.
+    sessionExpired: Boolean = false,
+    onSessionExpiryHandled: () -> Unit = {},
     modifier: Modifier = Modifier,
     navController: NavHostController = rememberNavController()
 ) {
@@ -72,6 +77,16 @@ fun UnseenNavGraph(
             navController.navigate(UnseenDestinations.LOGIN) {
                 popUpTo(0) { inclusive = true }
             }
+        }
+    }
+
+    // Takes the user off whatever screen they left open and onto the Session Expired screen.
+    LaunchedEffect(sessionExpired) {
+        if (sessionExpired) {
+            navController.navigate(UnseenDestinations.SESSION_EXPIRED) {
+                popUpTo(0) { inclusive = true }
+            }
+            onSessionExpiryHandled()
         }
     }
 
@@ -124,7 +139,22 @@ fun UnseenNavGraph(
             composable(UnseenDestinations.REGISTER) {
                 RegisterRoute(
                     onSignedIn = { role -> navController.openAreaFor(role) },
-                    onGoToLogin = { navController.popBackStack() }
+                    onGoToLogin = { navController.popBackStack() },
+                    onOpenLegal = { navController.navigate(UnseenDestinations.LEGAL) }
+                )
+            }
+
+            composable(UnseenDestinations.LEGAL) {
+                LegalScreen(onBack = { navController.popBackStack() })
+            }
+
+            composable(UnseenDestinations.SESSION_EXPIRED) {
+                SessionExpiredScreen(
+                    onGoToLogin = {
+                        navController.navigate(UnseenDestinations.LOGIN) {
+                            popUpTo(0) { inclusive = true }
+                        }
+                    }
                 )
             }
 
@@ -261,6 +291,7 @@ private fun NavGraphBuilder.memberGraph(navController: NavHostController) {
         composable(UnseenDestinations.SETTINGS) {
             SettingsRoute(
                 onBack = { navController.popBackStack() },
+                onOpenLegal = { navController.navigate(UnseenDestinations.LEGAL) },
                 // Logging out must leave nothing behind, so the whole back stack goes.
                 onLoggedOut = {
                     navController.navigate(UnseenDestinations.LOGIN) {

@@ -27,6 +27,7 @@ fun LoginRoute(
         onEmailChange = viewModel::onEmailChange,
         onPasswordChange = viewModel::onPasswordChange,
         onTogglePasswordVisibility = viewModel::onTogglePasswordVisibility,
+        onToggleKeepSignedIn = viewModel::onToggleKeepSignedIn,
         onSubmit = viewModel::onSubmit,
         onGoToRegister = onGoToRegister
     )

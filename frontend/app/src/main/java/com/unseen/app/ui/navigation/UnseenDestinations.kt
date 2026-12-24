@@ -7,6 +7,13 @@ object UnseenDestinations {
     const val LOGIN = "login"
     const val REGISTER = "register"
 
+    // Reached when a stored session has gone stale; its only way on is back to Login.
+    const val SESSION_EXPIRED = "session/expired"
+
+    // The guidelines, privacy policy and terms. It sits outside both areas because Register
+    // (signed out) and Settings (signed in) both open it.
+    const val LEGAL = "legal"
+
     // Everyone signs in on the same screen; the stored role decides which area opens.
     const val MEMBER_GRAPH = "member"
     const val ADMIN_GRAPH = "admin"

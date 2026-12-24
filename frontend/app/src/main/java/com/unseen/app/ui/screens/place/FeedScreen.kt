@@ -21,6 +21,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -112,16 +113,24 @@ fun FeedScreen(
 
                 uiState.places.isEmpty() -> EmptyState(stringResource(R.string.feed_empty))
 
-                else -> LazyColumn(
-                    contentPadding = PaddingValues(Dimens.ScreenPadding),
-                    verticalArrangement = Arrangement.spacedBy(Dimens.SpaceLarge)
+                // Dragging the list down refreshes it; onRetry is the same refresh the error
+                // state uses, so a pull just re-runs it and new places arrive through Room.
+                else -> PullToRefreshBox(
+                    isRefreshing = uiState.isLoading,
+                    onRefresh = onRetry
                 ) {
-                    items(uiState.places, key = { it.id }) { place ->
-                        PlaceCard(
-                            place = place,
-                            onClick = { onOpenPlace(place.id) },
-                            onToggleSave = { onToggleSave(place) }
-                        )
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(Dimens.ScreenPadding),
+                        verticalArrangement = Arrangement.spacedBy(Dimens.SpaceLarge)
+                    ) {
+                        items(uiState.places, key = { it.id }) { place ->
+                            PlaceCard(
+                                place = place,
+                                onClick = { onOpenPlace(place.id) },
+                                onToggleSave = { onToggleSave(place) }
+                            )
+                        }
                     }
                 }
             }
