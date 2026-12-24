@@ -34,8 +34,8 @@ import com.unseen.app.R
 import com.unseen.app.core.domain.model.Place
 import com.unseen.app.ui.theme.Dimens
 
-// The feed card from the design: a 16:10 cover with the category badge and the bookmark
-// floating on it, then the title, the location, the author strip and the two counts.
+// The feed card from the design: a 16:10 cover carrying the category badge, the bookmark and
+// the author, then the title, the location and the two counts underneath.
 @Composable
 fun PlaceCard(
     place: Place,
@@ -66,6 +66,13 @@ fun PlaceCard(
                     BookmarkButton(isSaved = place.isSaved, onClick = onToggleSave)
                 }
             }
+
+            AuthorStrip(
+                place = place,
+                modifier = Modifier
+                    .align(Alignment.BottomStart)
+                    .padding(Dimens.SpaceSmall)
+            )
         }
 
         Column(modifier = Modifier.padding(Dimens.SpaceMedium)) {
@@ -95,9 +102,6 @@ fun PlaceCard(
                 )
             }
 
-            Spacer(Modifier.height(Dimens.SpaceMedium))
-            AuthorStrip(place)
-
             Spacer(Modifier.height(Dimens.SpaceSmall))
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -115,47 +119,45 @@ fun PlaceCard(
     }
 }
 
-// The author block the design draws on its own tinted panel inside the card.
+// Who posted it and when, as one pill floating on the bottom of the cover photo. It keeps the
+// white pill background of the other overlays, so it reads over a dark photo and over the
+// placeholder the card shows when the photos have not uploaded yet.
 @Composable
-private fun AuthorStrip(place: Place) {
+private fun AuthorStrip(place: Place, modifier: Modifier = Modifier) {
     Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.small,
-        color = MaterialTheme.colorScheme.surfaceVariant
+        modifier = modifier,
+        shape = CircleShape,
+        color = MaterialTheme.colorScheme.surface
     ) {
         Row(
-            modifier = Modifier.padding(Dimens.SpaceSmall),
+            modifier = Modifier.padding(
+                horizontal = Dimens.SpaceSmall,
+                vertical = Dimens.SpaceExtraSmall
+            ),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSmall)
+            horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceExtraSmall)
         ) {
-            Surface(
-                modifier = Modifier.size(32.dp),
-                shape = CircleShape,
-                color = MaterialTheme.colorScheme.surface
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_person),
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(18.dp)
-                    )
-                }
-            }
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = place.authorName,
-                    style = MaterialTheme.typography.labelLarge,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Text(
-                    // The backend sends a full timestamp; the date alone is enough here.
-                    text = place.createdAt.take(10),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
+            Icon(
+                painter = painterResource(R.drawable.ic_person),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(16.dp)
+            )
+            Text(
+                text = place.authorName,
+                style = MaterialTheme.typography.labelLarge,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                // A long name must shrink rather than push the date off the card.
+                modifier = Modifier.weight(1f, fill = false)
+            )
+            Text(
+                // The backend sends a full timestamp; the date alone is enough here.
+                text = "• " + place.createdAt.take(10),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1
+            )
         }
     }
 }
@@ -193,14 +195,20 @@ private fun BookmarkButton(isSaved: Boolean, onClick: () -> Unit) {
             .size(40.dp)
             .clickable(onClick = onClick),
         shape = CircleShape,
-        color = MaterialTheme.colorScheme.surface
+        // Filling the disc once the place is saved is what makes a tap visibly switch it on,
+        // and a second tap unsaves it again.
+        color = if (isSaved) {
+            MaterialTheme.colorScheme.primary
+        } else {
+            MaterialTheme.colorScheme.surface
+        }
     ) {
         Box(contentAlignment = Alignment.Center) {
             Icon(
                 painter = painterResource(R.drawable.ic_bookmark),
                 contentDescription = stringResource(R.string.action_save_place),
                 tint = if (isSaved) {
-                    MaterialTheme.colorScheme.primary
+                    MaterialTheme.colorScheme.onPrimary
                 } else {
                     MaterialTheme.colorScheme.onSurfaceVariant
                 },

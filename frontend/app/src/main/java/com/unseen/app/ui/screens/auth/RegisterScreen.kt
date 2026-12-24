@@ -1,6 +1,5 @@
 package com.unseen.app.ui.screens.auth
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -19,7 +18,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
@@ -124,21 +128,10 @@ fun RegisterScreen(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Checkbox(checked = uiState.acceptedTerms, onCheckedChange = onTermsChange)
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = stringResource(R.string.register_terms),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                // The user has to be able to read what they are ticking, so this opens the
-                // guidelines, the privacy policy and the terms.
-                Text(
-                    text = stringResource(R.string.register_terms_action),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.clickable(onClick = onOpenLegal)
-                )
-            }
+            TermsText(
+                onOpenLegal = onOpenLegal,
+                modifier = Modifier.weight(1f)
+            )
         }
         if (uiState.termsError != null) {
             Text(
@@ -171,6 +164,47 @@ fun RegisterScreen(
         )
         Spacer(Modifier.height(Dimens.SpaceSmall))
     }
+}
+
+// The agreement sentence with the two document names underlined. Tapping either name opens the
+// legal screen; the rest of the sentence is plain text.
+@Composable
+private fun TermsText(onOpenLegal: () -> Unit, modifier: Modifier = Modifier) {
+    val sentence = stringResource(R.string.register_terms)
+    val guidelines = stringResource(R.string.register_terms_guidelines)
+    val terms = stringResource(R.string.register_terms_link)
+    val linkStyle = TextLinkStyles(
+        SpanStyle(
+            color = MaterialTheme.colorScheme.primary,
+            textDecoration = TextDecoration.Underline
+        )
+    )
+
+    val text = buildAnnotatedString {
+        append(sentence)
+        // The names are found inside the sentence rather than the sentence being split across
+        // several strings, so translators still get one readable line.
+        listOf(guidelines, terms).forEach { part ->
+            val start = sentence.indexOf(part)
+            if (start >= 0) {
+                addLink(
+                    LinkAnnotation.Clickable(
+                        tag = part,
+                        styles = linkStyle
+                    ) { onOpenLegal() },
+                    start,
+                    start + part.length
+                )
+            }
+        }
+    }
+
+    Text(
+        text = text,
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = modifier
+    )
 }
 
 // Previews: the screen is stateless, so Android Studio can draw it from a plain UiState.

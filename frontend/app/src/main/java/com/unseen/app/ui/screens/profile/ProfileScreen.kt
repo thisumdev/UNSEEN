@@ -218,14 +218,12 @@ private fun ProfileContent(
                 icon = R.drawable.ic_image,
                 value = profile.uploadCount,
                 label = stringResource(R.string.profile_uploads),
-                caption = stringResource(R.string.profile_uploads_caption),
                 modifier = Modifier.weight(1f)
             )
             StatCard(
                 icon = R.drawable.ic_bookmark,
                 value = profile.savedCount,
                 label = stringResource(R.string.profile_saved),
-                caption = stringResource(R.string.profile_saved_caption),
                 modifier = Modifier.weight(1f)
             )
         }
@@ -396,7 +394,6 @@ private fun StatCard(
     @DrawableRes icon: Int,
     value: Int,
     label: String,
-    caption: String,
     modifier: Modifier = Modifier
 ) {
     Surface(
@@ -404,24 +401,23 @@ private fun StatCard(
         shape = MaterialTheme.shapes.medium,
         color = MaterialTheme.colorScheme.surface
     ) {
+        // Icon and label on one line, the count underneath, so the two cards always match
+        // in height however long the label is.
         Column(modifier = Modifier.padding(Dimens.SpaceMedium)) {
-            IconPod(icon)
-            Spacer(Modifier.height(Dimens.SpaceSmall))
-            Row(verticalAlignment = Alignment.Bottom) {
-                Text(text = value.toString(), style = MaterialTheme.typography.headlineMedium)
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSmall)
+            ) {
+                IconPod(icon)
                 Text(
                     text = label,
-                    style = MaterialTheme.typography.labelMedium,
+                    style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(start = Dimens.SpaceExtraSmall, bottom = 3.dp)
+                    maxLines = 1
                 )
             }
-            Text(
-                text = caption,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1
-            )
+            Spacer(Modifier.height(Dimens.SpaceSmall))
+            Text(text = value.toString(), style = MaterialTheme.typography.headlineMedium)
         }
     }
 }

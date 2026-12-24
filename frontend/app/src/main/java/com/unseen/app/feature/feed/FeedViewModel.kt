@@ -4,10 +4,13 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.unseen.app.R
 import com.unseen.app.core.domain.model.Place
+import com.unseen.app.core.domain.model.PlaceCategory
+import com.unseen.app.core.domain.model.Province
 import com.unseen.app.core.domain.repository.PlaceRepository
 import com.unseen.app.core.domain.repository.SavedRepository
 import com.unseen.app.core.session.ConnectivityObserver
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -25,6 +28,9 @@ class FeedViewModel @Inject constructor(
 
     private val _uiState = MutableStateFlow(FeedUiState())
     val uiState: StateFlow<FeedUiState> = _uiState.asStateFlow()
+
+    // Applying a new filter re-reads the cache, so the old collection has to be stopped first.
+    private var placesJob: Job? = null
 
     init {
         observeCachedPlaces()
@@ -49,9 +55,92 @@ class FeedViewModel @Inject constructor(
         }
     }
 
+    // Picking the same province again removes it; the fourth one is refused with a message,
+    // because the spec allows three of each at most.
+    fun onProvinceSelected(province: Province) {
+        val current = _uiState.value.selectedProvinces
+        when {
+            current.contains(province) ->
+                _uiState.update { it.copy(selectedProvinces = current - province) }
+
+            current.size >= MAX_PICKS -> {
+                println("[feed] province limit reached, ignoring $province")
+                _uiState.update { it.copy(message = R.string.filter_limit_reached) }
+            }
+
+            else -> _uiState.update { it.copy(selectedProvinces = current + province) }
+        }
+    }
+
+    fun onCategorySelected(category: PlaceCategory) {
+        val current = _uiState.value.selectedCategories
+        when {
+            current.contains(category) ->
+                _uiState.update { it.copy(selectedCategories = current - category) }
+
+            current.size >= MAX_PICKS -> {
+                println("[feed] category limit reached, ignoring $category")
+                _uiState.update { it.copy(message = R.string.filter_limit_reached) }
+            }
+
+            else -> _uiState.update { it.copy(selectedCategories = current + category) }
+        }
+    }
+
+    fun onRemoveProvince(province: Province) {
+        _uiState.update {
+            it.copy(
+                selectedProvinces = it.selectedProvinces - province,
+                appliedProvinces = it.appliedProvinces - province
+            )
+        }
+        observeCachedPlaces()
+    }
+
+    fun onRemoveCategory(category: PlaceCategory) {
+        _uiState.update {
+            it.copy(
+                selectedCategories = it.selectedCategories - category,
+                appliedCategories = it.appliedCategories - category
+            )
+        }
+        observeCachedPlaces()
+    }
+
+    fun onApplyFilters() {
+        val state = _uiState.value
+        println(
+            "[feed] applying provinces=${state.selectedProvinces.size} " +
+                "categories=${state.selectedCategories.size}"
+        )
+        _uiState.update {
+            it.copy(
+                appliedProvinces = it.selectedProvinces,
+                appliedCategories = it.selectedCategories
+            )
+        }
+        observeCachedPlaces()
+        refresh()
+    }
+
+    fun onClearFilters() {
+        println("[feed] filters cleared")
+        _uiState.update {
+            it.copy(
+                selectedProvinces = emptyList(),
+                selectedCategories = emptyList(),
+                appliedProvinces = emptyList(),
+                appliedCategories = emptyList()
+            )
+        }
+        observeCachedPlaces()
+        refresh()
+    }
+
     // Room first: whatever was cached appears straight away, with no wait for the network.
     private fun observeCachedPlaces() {
-        viewModelScope.launch {
+        placesJob?.cancel()
+        placesJob = viewModelScope.launch {
             placeRepository.observePlaces(null, null)
                 .catch { error ->
                     println("[feed] could not read the cached places: $error")
@@ -59,8 +148,22 @@ class FeedViewModel @Inject constructor(
                 }
                 .collect { places ->
                     println("[feed] showing ${places.size} cached places")
-                    _uiState.update { it.copy(places = places) }
+                    _uiState.update { it.copy(places = matching(places, it)) }
                 }
+        }
+    }
+
+    // The whole cache is read and narrowed here, because the Room query takes only one province
+    // and one category and the member may now pick three of each.
+    private fun matching(places: List<Place>, state: FeedUiState): List<Place> {
+        val provinces = state.appliedProvinces.map { it.apiName }
+        val categories = state.appliedCategories.map { it.apiName }
+
+        return places.filter { place ->
+            val provinceOk = provinces.isEmpty() || place.province in provinces
+            // A place can carry up to three categories, so one match is enough.
+            val categoryOk = categories.isEmpty() || place.categories.any { it in categories }
+            provinceOk && categoryOk
         }
     }
 
@@ -101,5 +204,10 @@ class FeedViewModel @Inject constructor(
                 }
             )
         }
+    }
+
+    private companion object {
+        // The spec allows three provinces and three categories in one filter.
+        const val MAX_PICKS = 3
     }
 }

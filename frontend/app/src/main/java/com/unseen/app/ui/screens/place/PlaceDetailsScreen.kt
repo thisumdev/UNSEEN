@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -119,24 +118,17 @@ private fun PlaceDetailsContent(
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
     ) {
-        CoverArea(place = place, onOpenGallery = onOpenGallery)
+        CoverArea(
+            place = place,
+            onOpenGallery = onOpenGallery,
+            onOpenReport = onOpenReport
+        )
 
         Column(modifier = Modifier.padding(Dimens.ScreenPadding)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = place.title,
-                    style = MaterialTheme.typography.headlineMedium,
-                    modifier = Modifier.weight(1f)
-                )
-                // Reporting moved up here when the three action tiles took the row below.
-                IconButton(onClick = { onOpenReport(place.id) }) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_flag),
-                        contentDescription = stringResource(R.string.action_report),
-                        tint = MaterialTheme.colorScheme.error
-                    )
-                }
-            }
+            Text(
+                text = place.title,
+                style = MaterialTheme.typography.headlineMedium
+            )
 
             Spacer(Modifier.height(Dimens.SpaceExtraSmall))
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -250,7 +242,12 @@ private fun ActionRow(
         ActionTile(
             modifier = Modifier.weight(1f),
             iconRes = R.drawable.ic_bookmark,
-            value = stringResource(R.string.details_save),
+            // The tile states what the place is now, so a tap visibly flips it.
+            value = if (place.isSaved) {
+                stringResource(R.string.details_saved)
+            } else {
+                stringResource(R.string.details_save)
+            },
             caption = stringResource(R.string.details_place),
             active = place.isSaved,
             onClick = onToggleSave
@@ -304,6 +301,37 @@ private fun ActionTile(
     }
 }
 
+// Reporting sits on the photo itself, as the word plus the flag, so it reads as an action
+// rather than as a bare icon next to the title.
+@Composable
+private fun ReportPill(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Surface(
+        modifier = modifier.clickable(onClick = onClick),
+        shape = CircleShape,
+        color = MaterialTheme.colorScheme.surface,
+        contentColor = MaterialTheme.colorScheme.error
+    ) {
+        Row(
+            modifier = Modifier.padding(
+                horizontal = Dimens.SpaceMedium,
+                vertical = Dimens.SpaceExtraSmall
+            ),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceExtraSmall)
+        ) {
+            Text(
+                text = stringResource(R.string.action_report_short),
+                style = MaterialTheme.typography.labelMedium
+            )
+            Icon(
+                painter = painterResource(R.drawable.ic_flag),
+                contentDescription = stringResource(R.string.action_report),
+                modifier = Modifier.size(16.dp)
+            )
+        }
+    }
+}
+
 @Composable
 private fun HeroPill(
     text: String,
@@ -327,7 +355,11 @@ private fun HeroPill(
 }
 
 @Composable
-private fun CoverArea(place: Place, onOpenGallery: (String) -> Unit) {
+private fun CoverArea(
+    place: Place,
+    onOpenGallery: (String) -> Unit,
+    onOpenReport: (String) -> Unit
+) {
     val cover = place.photoUrls.firstOrNull()
 
     if (cover == null) {
@@ -342,6 +374,13 @@ private fun CoverArea(place: Place, onOpenGallery: (String) -> Unit) {
                     text = stringResource(R.string.photo_none),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                // A post can exist before its photos upload, and reporting must still be reachable.
+                ReportPill(
+                    onClick = { onOpenReport(place.id) },
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(Dimens.SpaceMedium)
                 )
             }
         }
@@ -371,6 +410,13 @@ private fun CoverArea(place: Place, onOpenGallery: (String) -> Unit) {
                     )
                 )
         )
+        ReportPill(
+            onClick = { onOpenReport(place.id) },
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .padding(Dimens.SpaceMedium)
+        )
+
         Row(
             modifier = Modifier
                 .align(Alignment.BottomCenter)

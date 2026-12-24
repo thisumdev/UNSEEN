@@ -1,5 +1,6 @@
 package com.unseen.app.ui.screens.comments
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -176,46 +177,75 @@ private fun Header(uiState: CommentsUiState, onToggleLike: () -> Unit) {
                         maxLines = 1
                     )
                 }
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    IconButton(onClick = onToggleLike) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_favorite),
-                            contentDescription = stringResource(R.string.action_like),
-                            // A filled heart in the primary colour means it is already liked.
-                            tint = if (place.isLiked) {
-                                MaterialTheme.colorScheme.primary
-                            } else {
-                                MaterialTheme.colorScheme.onSurfaceVariant
-                            }
-                        )
-                    }
-                    Text(
-                        text = place.likeCount.toString(),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
             }
         }
 
         Spacer(Modifier.height(Dimens.SpaceMedium))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                text = stringResource(R.string.comments_title),
-                style = MaterialTheme.typography.titleSmall
+        // The two reactions read as one pair of pills: the heart is the button, the bubble is
+        // just the count of the thread below.
+        Row(horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSmall)) {
+            ReactionChip(
+                iconRes = R.drawable.ic_favorite,
+                text = place.likeCount.toString(),
+                active = place.isLiked,
+                contentDescription = stringResource(R.string.action_like),
+                onClick = onToggleLike
             )
-            Spacer(Modifier.size(Dimens.SpaceSmall))
-            Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surfaceVariant) {
-                Text(
-                    text = place.commentCount.toString(),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(
-                        horizontal = Dimens.SpaceSmall,
-                        vertical = 2.dp
-                    )
-                )
-            }
+            ReactionChip(
+                iconRes = R.drawable.ic_comment,
+                text = place.commentCount.toString(),
+                active = false,
+                contentDescription = stringResource(R.string.comments_title),
+                onClick = null
+            )
+        }
+    }
+}
+
+// One pill for a reaction. A filled pill means the member has already liked the place, so a
+// second tap takes the like back.
+@Composable
+private fun ReactionChip(
+    iconRes: Int,
+    text: String,
+    active: Boolean,
+    contentDescription: String,
+    onClick: (() -> Unit)?
+) {
+    Surface(
+        modifier = if (onClick == null) {
+            Modifier.heightIn(min = Dimens.TouchTarget)
+        } else {
+            Modifier
+                .heightIn(min = Dimens.TouchTarget)
+                .clickable(onClick = onClick)
+        },
+        shape = CircleShape,
+        color = if (active) {
+            MaterialTheme.colorScheme.primary
+        } else {
+            MaterialTheme.colorScheme.surfaceVariant
+        },
+        contentColor = if (active) {
+            MaterialTheme.colorScheme.onPrimary
+        } else {
+            MaterialTheme.colorScheme.onSurfaceVariant
+        }
+    ) {
+        Row(
+            modifier = Modifier.padding(
+                horizontal = Dimens.SpaceMedium,
+                vertical = Dimens.SpaceSmall
+            ),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceExtraSmall)
+        ) {
+            Icon(
+                painter = painterResource(iconRes),
+                contentDescription = contentDescription,
+                modifier = Modifier.size(18.dp)
+            )
+            Text(text = text, style = MaterialTheme.typography.labelLarge)
         }
     }
 }

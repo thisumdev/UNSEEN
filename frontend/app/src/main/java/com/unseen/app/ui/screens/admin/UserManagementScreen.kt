@@ -151,7 +151,7 @@ private fun UserRow(user: AdminUser, onDeleteClicked: () -> Unit) {
     Card(modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium) {
         Row(
             modifier = Modifier.padding(Dimens.SpaceMedium),
-            verticalAlignment = Alignment.Top,
+            verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceMedium)
         ) {
             InitialsAvatar(user.displayName)
@@ -160,12 +160,29 @@ private fun UserRow(user: AdminUser, onDeleteClicked: () -> Unit) {
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(Dimens.SpaceExtraSmall)
             ) {
-                Text(
-                    text = user.displayName,
-                    style = MaterialTheme.typography.titleMedium,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
+                // Every row states whether the account is an admin or an ordinary user, so the
+                // status is never read from the missing delete button.
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSmall)
+                ) {
+                    Text(
+                        text = user.displayName,
+                        style = MaterialTheme.typography.titleMedium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false)
+                    )
+                    if (user.role == UserRole.ADMIN) {
+                        AppChip(
+                            text = stringResource(R.string.admin_badge),
+                            container = MaterialTheme.colorScheme.primary,
+                            content = MaterialTheme.colorScheme.onPrimary
+                        )
+                    } else {
+                        AppChip(stringResource(R.string.admin_badge_user))
+                    }
+                }
                 Text(
                     text = user.email,
                     style = MaterialTheme.typography.bodySmall,
@@ -182,21 +199,13 @@ private fun UserRow(user: AdminUser, onDeleteClicked: () -> Unit) {
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                // The chips sit on their own line so a long name never squeezes them.
-                if (user.role == UserRole.ADMIN || user.reportCount > 0) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(Dimens.SpaceSmall)) {
-                        if (user.role == UserRole.ADMIN) {
-                            AppChip(stringResource(R.string.admin_badge))
-                        }
-                        if (user.reportCount > 0) {
-                            // Flagged members read as a warning in the design, not a plain chip.
-                            AppChip(
-                                text = stringResource(R.string.admin_user_reported, user.reportCount),
-                                container = MaterialTheme.colorScheme.errorContainer,
-                                content = MaterialTheme.colorScheme.error
-                            )
-                        }
-                    }
+                // Flagged members read as a warning in the design, not a plain chip.
+                if (user.reportCount > 0) {
+                    AppChip(
+                        text = stringResource(R.string.admin_user_reported, user.reportCount),
+                        container = MaterialTheme.colorScheme.errorContainer,
+                        content = MaterialTheme.colorScheme.error
+                    )
                 }
             }
 

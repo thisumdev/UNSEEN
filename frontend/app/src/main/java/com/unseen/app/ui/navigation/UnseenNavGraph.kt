@@ -33,7 +33,6 @@ import com.unseen.app.feature.auth.LoginRoute
 import com.unseen.app.feature.auth.RegisterRoute
 import com.unseen.app.feature.comments.CommentsRoute
 import com.unseen.app.feature.feed.FeedRoute
-import com.unseen.app.feature.feed.FilterRoute
 import com.unseen.app.feature.place.CreateEditRoute
 import com.unseen.app.feature.place.PhotoGalleryRoute
 import com.unseen.app.feature.place.PlaceDetailsRoute
@@ -188,18 +187,8 @@ private fun NavGraphBuilder.memberGraph(navController: NavHostController) {
                 onOpenPlace = { placeId ->
                     navController.navigate(UnseenDestinations.placeDetails(placeId))
                 },
-                onOpenFilter = { navController.navigate(UnseenDestinations.FILTER) },
                 // The button opens the Create tab itself, so the tab bar follows along.
                 onOpenCreate = { navController.openTab(UnseenDestinations.PLACE_CREATE) }
-            )
-        }
-
-        composable(UnseenDestinations.FILTER) {
-            FilterRoute(
-                onBack = { navController.popBackStack() },
-                onOpenPlace = { placeId ->
-                    navController.navigate(UnseenDestinations.placeDetails(placeId))
-                }
             )
         }
 

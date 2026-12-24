@@ -10,7 +10,6 @@ import com.unseen.app.ui.screens.place.FeedScreen
 @Composable
 fun FeedRoute(
     onOpenPlace: (String) -> Unit,
-    onOpenFilter: () -> Unit,
     onOpenCreate: () -> Unit,
     viewModel: FeedViewModel = hiltViewModel()
 ) {
@@ -19,8 +18,13 @@ fun FeedRoute(
     FeedScreen(
         uiState = uiState,
         onOpenPlace = onOpenPlace,
-        onOpenFilter = onOpenFilter,
         onOpenCreate = onOpenCreate,
+        onProvinceSelected = viewModel::onProvinceSelected,
+        onCategorySelected = viewModel::onCategorySelected,
+        onRemoveProvince = viewModel::onRemoveProvince,
+        onRemoveCategory = viewModel::onRemoveCategory,
+        onApplyFilters = viewModel::onApplyFilters,
+        onClearFilters = viewModel::onClearFilters,
         onToggleSave = viewModel::onToggleSave,
         onRetry = viewModel::refresh,
         onMessageShown = viewModel::onMessageShown

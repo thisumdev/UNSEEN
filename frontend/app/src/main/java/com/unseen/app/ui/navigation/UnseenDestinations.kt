@@ -24,7 +24,6 @@ object UnseenDestinations {
     const val SAVED = "saved"
     const val PROFILE = "profile"
 
-    const val FILTER = "filter"
     const val PLACE_DETAILS = "place/{placeId}"
     const val PHOTO_GALLERY = "gallery/{placeId}"
     const val PLACE_EDIT = "place/edit/{placeId}"

@@ -16,7 +16,9 @@
     <string name="register_action">Create Account</string>
     <string name="register_have_account">Already have an account?</string>
     <string name="register_terms">I agree to the Community Conservation Guidelines and Terms</string>
-    <string name="register_terms_action">Read them</string>
+    <!-- The two parts of the sentence above that are underlined and open the legal screen. -->
+    <string name="register_terms_guidelines">Community Conservation Guidelines</string>
+    <string name="register_terms_link">Terms</string>
 
     <!-- Form fields -->
     <string name="field_full_name">Full Name</string>
@@ -112,6 +114,7 @@
     <string name="details_likes_caption">Likes</string>
     <string name="details_comments_caption">Comments</string>
     <string name="details_save">Save</string>
+    <string name="details_saved">Saved</string>
     <string name="details_place">Place</string>
     <string name="details_likes">%1$d likes</string>
     <string name="details_comments">%1$d comments</string>
@@ -170,6 +173,7 @@
     <string name="action_comments">Comments</string>
     <string name="action_save_place">Save this place</string>
     <string name="action_report">Report this post</string>
+    <string name="action_report_short">Report</string>
     <string name="action_edit">Edit</string>
     <string name="action_delete">Delete</string>
     <string name="action_submit">Submit</string>
@@ -282,6 +286,7 @@
     <string name="tab_reported">Reported</string>
     <string name="tab_users">Users</string>
     <string name="admin_badge">Admin</string>
+    <string name="admin_badge_user">User</string>
 
     <!-- Reported Posts screen -->
     <string name="admin_reports_title">Reported Posts</string>
